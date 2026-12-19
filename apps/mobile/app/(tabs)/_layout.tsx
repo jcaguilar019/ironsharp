@@ -7,8 +7,6 @@ import { Screen } from "@/components/Screen";
 import { useThemeColor } from "@/components/useThemeColor";
 import { ApiClient } from "@/lib/api";
 import { useAuthed, useProfile, useArchiveNotices } from "@/lib/queries";
-import { useUpgradePrompt } from "@/lib/useUpgradePrompt";
-import { UpgradePromptModal } from "@/components/UpgradePromptModal";
 import {
   registerAndSaveToken,
   scheduleMorningReminder,
@@ -17,7 +15,6 @@ import {
   cancelDailyNudge,
   wireNotificationRouting,
 } from "@/lib/notifications";
-import type { MembershipTier } from "@/lib/tiers";
 
 function TabIcon({ Icon, focused }: { Icon: LucideIcon; focused: boolean }) {
   const active = useThemeColor("primary");
@@ -40,7 +37,6 @@ export default function TabsLayout() {
   const qc = useQueryClient();
   const archiveNotices = useArchiveNotices();
   const noticeShownRef = useRef(false);
-  const upgradePrompt = useUpgradePrompt(profile.data);
   const active = useThemeColor("primary");
   const inactive = useThemeColor("muted-foreground");
   const card = useThemeColor("card");
@@ -127,11 +123,6 @@ export default function TabsLayout() {
 
   return (
     <>
-    <UpgradePromptModal
-      visible={upgradePrompt.visible}
-      currentTier={(profile.data?.membershipTier ?? "free") as MembershipTier}
-      onDismiss={upgradePrompt.dismiss}
-    />
     <Tabs
       screenOptions={{
         headerShown: false,

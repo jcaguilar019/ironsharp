@@ -7,7 +7,7 @@ import { StreakFlame } from "@/components/StreakFlame";
 import { Avatar } from "@/components/Avatar";
 import { useThemeColor } from "@/components/useThemeColor";
 import { useProfile, useActiveDevotional, useCommunityToday, useDiscipleships, useGroups } from "@/lib/queries";
-import { GROUP_TYPE_CONFIG, groupReadingHref } from "@/lib/groupTypes";
+import { groupReadingHref, groupTypeConfig } from "@/lib/groupTypes";
 import { useLocalDoneToday } from "@/lib/useLocalDoneToday";
 
 export default function HomeScreen() {
@@ -189,7 +189,7 @@ export default function HomeScreen() {
         {secondaryGroups.map((g) => {
           const done = !!g.members.find((m) => m.userId === myId)?.doneToday;
           // Group-type accent (matches the Groups tab) — the type bar and done check.
-          const accent = GROUP_TYPE_CONFIG[g.groupType]?.color ?? primary;
+          const accent = groupTypeConfig(g.groupType).color;
           return (
             <Pressable
               key={g.id}

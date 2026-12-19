@@ -5,7 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { db } from "../db/index.js";
 import { devotionalPlans, devotionalDays, profiles } from "../db/schema.js";
 import { requireAuth, type AppEnv } from "../middleware/auth.js";
-import { TIER_LIMITS, type MembershipTier } from "../lib/tiers.js";
+import { hasPro } from "../lib/tiers.js";
 import { isAdmin } from "../lib/admin.js";
 
 export const generate = new Hono<AppEnv>();
@@ -313,8 +313,9 @@ generate.get("/tokens", async (c) => {
     .where(eq(profiles.userId, userId))
     .limit(1);
 
-  const tier = (p?.membershipTier ?? "free") as MembershipTier;
-  const tierLimit = TIER_LIMITS[tier].aiTokensPerMonth;
+  // Creating your own devotional is a Pro feature (on hold; today only the team
+  // can reach it). Two a month mirrors what the paid tiers always carried.
+  const tierLimit = hasPro(p?.membershipTier) ? 2 : 0;
   const now = Date.now();
   const windowStart = p?.generatedWindowStart ? new Date(p.generatedWindowStart).getTime() : null;
   const windowExpired = !windowStart || now - windowStart > WINDOW_MS;

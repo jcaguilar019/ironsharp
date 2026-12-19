@@ -20,13 +20,8 @@ import { ApiClient } from "@/lib/api";
 import { authClient, clearAuthToken } from "@/lib/auth-client";
 import { useSession } from "@/lib/session";
 import { useAvatarPicker } from "@/lib/useAvatarPicker";
+import { isPro } from "@/lib/tiers";
 
-const TIER_LABELS: Record<string, string> = {
-  free: "Free",
-  connect: "Connect",
-  sharpen: "Sharpen",
-  family: "Family",
-};
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -216,7 +211,7 @@ export default function ProfileScreen() {
             <Award size={20} color={primary} />
             <Text className="flex-1 text-base text-foreground">Membership</Text>
             <Text className="text-sm font-sans-medium text-muted-foreground">
-              {TIER_LABELS[p?.membershipTier ?? "free"]}
+              {isPro(p) ? "Pro" : "Free"}
             </Text>
             <ChevronRight size={18} color={muted} />
           </Pressable>

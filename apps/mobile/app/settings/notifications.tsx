@@ -51,7 +51,7 @@ const ROWS: Array<{ key: keyof Prefs; label: string; hint: string }> = [
     // Distinct from "Daily nudge" above, which is your own reminder to yourself.
     key: "notifNudge",
     label: "Nudges from your group",
-    hint: "When someone in a small group reminds you to read today.",
+    hint: `When someone in your group reminds you to read today. Groups of ${INTIMATE_MAX} or fewer only.`,
   },
   {
     key: "notifDiscipleship",

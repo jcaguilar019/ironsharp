@@ -36,7 +36,7 @@ import { InviteCodeRow, MemberSearch } from "@/components/GroupInvite";
 import { useGroups, usePlans, usePlansByCategory, useProfile } from "@/lib/queries";
 import { ApiClient, ApiError, type Group } from "@/lib/api";
 import { CATEGORIES } from "@/lib/categories";
-import { GROUP_TYPE_CONFIG, selectableGroupTypes } from "@/lib/groupTypes";
+import { SELECTABLE_GROUP_TYPES, groupTypeConfig } from "@/lib/groupTypes";
 
 type Step = "group" | "plan" | "invite";
 
@@ -86,7 +86,7 @@ export default function NewPlanFlow() {
     createdGroup ??
     existingGroup;
   const accent = activeGroup
-    ? GROUP_TYPE_CONFIG[activeGroup.groupType]?.color ?? primary
+    ? groupTypeConfig(activeGroup.groupType).color
     : primary;
 
   const initialStep: Step = params.step === "invite" ? "invite" : params.groupId ? "plan" : "group";
@@ -214,8 +214,8 @@ export default function NewPlanFlow() {
               }}
             />
             <View style={{ gap: 10 }}>
-              {selectableGroupTypes(isAdmin).map((key) => {
-                const val = GROUP_TYPE_CONFIG[key]!;
+              {SELECTABLE_GROUP_TYPES.map((key) => {
+                const val = groupTypeConfig(key);
                 const selected = type === key;
                 return (
                   <Pressable

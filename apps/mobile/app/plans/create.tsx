@@ -89,7 +89,7 @@ const TOTAL_STEPS = 6; // 0–5, step 6 is summary
 const WHO_OPTIONS: { id: WhoOption; label: string; sub: string }[] = [
   { id: "just-me",      label: "Just me",                  sub: "Personal devotional" },
   { id: "friend",       label: "Me and a friend",           sub: "We'll set up your group and invite them right after" },
-  { id: "small-group",  label: "Small group",               sub: "We'll set up the group and invites right after" },
+  { id: "small-group",  label: "A group",                  sub: "We'll set up the group and invites right after" },
   { id: "discipleship", label: "Discipleship relationship", sub: "A one-on-one — invite them right after" },
 ];
 

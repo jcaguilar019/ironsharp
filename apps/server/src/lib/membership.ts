@@ -1,8 +1,8 @@
-import type { MembershipTier } from "./tiers.js";
+import { hasPro, type MembershipTier } from "./tiers.js";
 
 /**
  * The tier the user effectively has right now. A paid membership whose
- * `membershipExpiresAt` has passed counts as Free — expiry is the (passive)
+ * `membershipExpiresAt` has passed counts as Free; expiry is the (passive)
  * downgrade trigger.
  */
 export function effectiveTier(p: {
@@ -15,24 +15,7 @@ export function effectiveTier(p: {
   return p.membershipTier as MembershipTier;
 }
 
-/** Discipler tools are a Sharpen-and-above perk. */
-export function isDisciplerTier(tier: MembershipTier): boolean {
-  return tier === "sharpen" || tier === "family";
-}
-
-/**
- * When the user last dropped below Sharpen, or null if they still have discipler
- * access. Expiry uses `membershipExpiresAt`; an explicit tier change uses
- * `membershipTierChangedAt`. Anchors the discipleship grace window.
- */
-export function disciplerAccessLostAt(p: {
-  membershipTier: string;
-  membershipExpiresAt: Date | null;
-  membershipTierChangedAt: Date | null;
-}): Date | null {
-  if (isDisciplerTier(effectiveTier(p))) return null;
-  if (p.membershipExpiresAt && p.membershipExpiresAt.getTime() < Date.now()) {
-    return p.membershipExpiresAt;
-  }
-  return p.membershipTierChangedAt ?? null;
+/** Whether this profile has Pro right now, expiry included. */
+export function isPro(p: { membershipTier: string; membershipExpiresAt: Date | null }): boolean {
+  return hasPro(effectiveTier(p));
 }

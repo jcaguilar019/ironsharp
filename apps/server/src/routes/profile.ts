@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { Hono } from "hono";
 import { z } from "zod";
 import { and, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
@@ -20,7 +19,6 @@ import {
   planRuns,
 } from "../db/schema.js";
 import { requireAuth, type AppEnv } from "../middleware/auth.js";
-import type { MembershipTier } from "../lib/tiers.js";
 import { clientDateString, effectiveStreak } from "../lib/localday.js";
 import { isAdmin } from "../lib/admin.js";
 
@@ -48,7 +46,6 @@ const patchProfileSchema = z.object({
   surveyHasKids: z.boolean().nullish(),
   surveyCompleted: z.boolean().optional(),
 });
-const promoSchema = z.object({ code: z.string().trim().min(1).max(64) });
 const pushTokenSchema = z.object({ token: z.string().min(1) });
 const notifPrefsSchema = z.object({
   notifMorningReminder: z.boolean().optional(),
@@ -59,7 +56,6 @@ const notifPrefsSchema = z.object({
   notifMailbox: z.boolean().optional(),
   notifNudge: z.boolean().optional(),
 });
-const familyJoinSchema = z.object({ code: z.string().trim().min(1) });
 
 /**
  * Return the profile row with `streakCount` resolved to its *live* value for
@@ -85,12 +81,6 @@ async function withAdmin<T extends object>(
 ): Promise<(T & { isAdmin: boolean }) | undefined> {
   if (!row) return row;
   return { ...row, isAdmin: await isAdmin(userId) };
-}
-
-const FAMILY_CODE_CHARSET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-function generateFamilyCode(): string {
-  const bytes = Array.from(randomBytes(6));
-  return bytes.map((b) => FAMILY_CODE_CHARSET[b % FAMILY_CODE_CHARSET.length]).join("");
 }
 
 // GET /api/profile/search?q= → search users by display name (excludes self)
@@ -125,15 +115,6 @@ profile.get("/", async (c) => {
     .where(eq(profiles.userId, userId))
     .limit(1);
   if (existing) {
-    // Back-fill familyCode for Family tier holders who pre-dated this feature.
-    if (existing.membershipTier === "family" && !existing.familyCode) {
-      const [updated] = await db
-        .update(profiles)
-        .set({ familyCode: generateFamilyCode(), updatedAt: new Date() })
-        .where(eq(profiles.userId, userId))
-        .returning();
-      return c.json({ profile: await withAdmin(withLiveStreak(updated ?? existing, today), userId) });
-    }
     return c.json({ profile: await withAdmin(withLiveStreak(existing, today), userId) });
   }
 
@@ -153,87 +134,6 @@ profile.get("/", async (c) => {
     .where(eq(profiles.userId, userId))
     .limit(1);
   return c.json({ profile: await withAdmin(withLiveStreak(row, today), userId) });
-});
-
-// POST /api/profile/redeem-promo → validate a promo code and upgrade membership.
-//
-// Promo code table. Each code unlocks a membership tier. `discountPercent` is the
-// percentage off that tier's subscription price — 100 means the membership is free.
-// Paid billing isn't live yet, so today a redeemed code grants its tier outright;
-// `discountPercent` is recorded so it can be applied at checkout once billing ships.
-//
-// IRONSHARP is the maximum code: a 100% discount on the top tier (Family) = free
-// Family membership for life. Codes are case-insensitive (normalized to upper-case).
-type PromoReward = { tier: MembershipTier; discountPercent: number; label: string };
-
-const PROMO_CODES: Record<string, PromoReward> = {
-  // ── Maximum — free top-tier (Family) membership ─────────────────────────
-  IRONSHARP: { tier: "family",  discountPercent: 100, label: "Free Family membership" },
-  FOUNDING:  { tier: "family",  discountPercent: 100, label: "Founding member — free Family membership" },
-  // ── Sharpen tier, free ──────────────────────────────────────────────────
-  SHARPEN:   { tier: "sharpen", discountPercent: 100, label: "Free Sharpen membership" },
-  DISCIPLER: { tier: "sharpen", discountPercent: 100, label: "Free Sharpen membership" },
-  // ── Connect tier, free ──────────────────────────────────────────────────
-  CONNECT:   { tier: "connect", discountPercent: 100, label: "Free Connect membership" },
-  WELCOME:   { tier: "connect", discountPercent: 100, label: "Free Connect membership" },
-};
-
-profile.post("/redeem-promo", async (c) => {
-  const userId = c.var.user.id;
-  const parsed = promoSchema.safeParse(await c.req.json().catch(() => ({})));
-  if (!parsed.success) return c.json({ error: parsed.error.issues[0]?.message ?? "Invalid body" }, 400);
-  const normalized = parsed.data.code.trim().toUpperCase();
-  const reward = PROMO_CODES[normalized];
-  if (!reward) return c.json({ error: "Invalid promo code." }, 400);
-
-  // Codes never downgrade an account, and each (user, code) redeems once.
-  const TIER_RANK: Record<MembershipTier, number> = { free: 0, connect: 1, sharpen: 2, family: 3 };
-  const [current] = await db
-    .select({ membershipTier: profiles.membershipTier })
-    .from(profiles)
-    .where(eq(profiles.userId, userId))
-    .limit(1);
-  const currentTier = (current?.membershipTier ?? "free") as MembershipTier;
-  if (TIER_RANK[reward.tier] <= TIER_RANK[currentTier]) {
-    return c.json({ error: "You're already on an equal or better plan." }, 400);
-  }
-  const [already] = await db
-    .select({ id: promoRedemptions.id })
-    .from(promoRedemptions)
-    .where(and(eq(promoRedemptions.userId, userId), eq(promoRedemptions.code, normalized)))
-    .limit(1);
-  if (already) return c.json({ error: "You've already redeemed this code." }, 400);
-
-  const now = new Date();
-  const updates: Record<string, unknown> = {
-    membershipTier: reward.tier,
-    membershipSource: "promo",
-    membershipStartedAt: now,
-    membershipTierChangedAt: now,
-    updatedAt: now,
-  };
-  if (reward.tier === "family") {
-    updates.familyCode = generateFamilyCode();
-  }
-
-  const [row] = await db
-    .update(profiles)
-    .set(updates)
-    .where(eq(profiles.userId, userId))
-    .returning();
-
-  // Record the redemption (unique on user+code backs up the check above).
-  await db
-    .insert(promoRedemptions)
-    .values({ userId, code: normalized, tier: reward.tier })
-    .onConflictDoNothing();
-
-  return c.json({
-    profile: await withAdmin(withLiveStreak(row, clientDateString(c)), userId),
-    tier: reward.tier,
-    discountPercent: reward.discountPercent,
-    label: reward.label,
-  });
 });
 
 // PATCH /api/profile  → update editable profile fields
@@ -328,44 +228,6 @@ profile.patch("/notification-prefs", async (c) => {
 
   await db.update(profiles).set(updates).where(eq(profiles.userId, userId));
   return c.json({ ok: true });
-});
-
-// GET /api/profile/family/validate?code=  → check if a family code exists (no auth required to be Family tier)
-profile.get("/family/validate", async (c) => {
-  const code = c.req.query("code")?.trim().toUpperCase();
-  if (!code) return c.json({ valid: false });
-
-  const [row] = await db
-    .select({ id: profiles.id })
-    .from(profiles)
-    .where(and(eq(profiles.familyCode, code), eq(profiles.membershipTier, "family")))
-    .limit(1);
-
-  return c.json({ valid: !!row });
-});
-
-// POST /api/profile/family/join  → link the current user's profile to a family account
-profile.post("/family/join", async (c) => {
-  const userId = c.var.user.id;
-  const parsed = familyJoinSchema.safeParse(await c.req.json().catch(() => ({})));
-  if (!parsed.success) return c.json({ error: parsed.error.issues[0]?.message ?? "Invalid body" }, 400);
-  const normalized = parsed.data.code.trim().toUpperCase();
-
-  const [family] = await db
-    .select({ userId: profiles.userId })
-    .from(profiles)
-    .where(and(eq(profiles.familyCode, normalized), eq(profiles.membershipTier, "family")))
-    .limit(1);
-
-  if (!family) return c.json({ error: "Invalid family code." }, 400);
-
-  const [row] = await db
-    .update(profiles)
-    .set({ familyAccountId: family.userId, updatedAt: new Date() })
-    .where(eq(profiles.userId, userId))
-    .returning();
-
-  return c.json({ profile: await withAdmin(withLiveStreak(row, clientDateString(c)), userId) });
 });
 
 // DELETE /api/profile  → permanently delete the account and all associated data.

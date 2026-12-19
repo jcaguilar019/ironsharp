@@ -1,6 +1,10 @@
 import { Hono } from "hono";
 import { createHash } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { requireAuth, type AppEnv } from "../middleware/auth.js";
+import { db } from "../db/index.js";
+import { profiles } from "../db/schema.js";
+import { isPro } from "../lib/membership.js";
 
 export const tts = new Hono<AppEnv>();
 
@@ -65,6 +69,16 @@ tts.post("/", async (c) => {
 
   if (!text) return c.json({ error: "text is required" }, 400);
   if (text.length > MAX_CHARS) return c.json({ error: "text_too_long" }, 400);
+
+  // The cloud voice is a paid call, so it's a Pro feature (Commute Mode). The
+  // app falls back to the phone's own voice on any error, so a free member
+  // still hears the reading, just in the built-in voice.
+  const [p] = await db
+    .select({ membershipTier: profiles.membershipTier, membershipExpiresAt: profiles.membershipExpiresAt })
+    .from(profiles)
+    .where(eq(profiles.userId, c.var.user.id))
+    .limit(1);
+  if (!p || !isPro(p)) return c.json({ error: "tts_pro_only" }, 403);
 
   const id = idFor(text, voice, instructions);
   if (cache.has(id)) return c.json({ id, cached: true });

@@ -20,8 +20,7 @@ import { withAlpha } from "@/theme/themes";
 import { useGroups, useDiscipleships, useProfile, useDay } from "@/lib/queries";
 import { useLocalDoneToday } from "@/lib/useLocalDoneToday";
 import { getDailyVerse } from "@/lib/doneVerse";
-import { GROUP_TYPE_CONFIG, groupReadingHref, isCalendarPaced, showsIndividualStatus } from "@/lib/groupTypes";
-import { effectiveTier, isDisciplerTier } from "@/lib/tiers";
+import { groupReadingHref, groupTypeConfig, isCalendarPaced, showsIndividualStatus } from "@/lib/groupTypes";
 import { ApiClient, ApiError, type Group, type GroupMember, type DiscipleshipRelationship } from "@/lib/api";
 
 function SectionLabel({ label }: { label: string }) {
@@ -367,13 +366,11 @@ function DiscipleshipSection({
   rel,
   myUserId,
   accent,
-  canDisciple,
 }: {
   group: Group;
   rel: DiscipleshipRelationship | undefined;
   myUserId: string | undefined;
   accent: string;
-  canDisciple: boolean;
 }) {
   const qc = useQueryClient();
   const router = useRouter();
@@ -384,17 +381,6 @@ function DiscipleshipSection({
 
   const handleInvite = () => {
     if (!other) return;
-    if (!canDisciple) {
-      Alert.alert(
-        "Sharpen required",
-        "Discipler tools are available on the Sharpen plan and above.",
-        [
-          { text: "Not now", style: "cancel" },
-          { text: "See plans", onPress: () => router.push("/settings/membership") },
-        ]
-      );
-      return;
-    }
     Alert.alert(
       "Start discipleship",
       `Invite ${other.displayName} as your disciple? They'll be asked to accept first.`,
@@ -526,15 +512,14 @@ export default function GroupPage() {
     );
   }
 
-  const config = GROUP_TYPE_CONFIG[group.groupType] ?? { label: group.groupType, color: primary };
+  const config = groupTypeConfig(group.groupType);
   const doneCount = group.members.filter((m) => m.doneToday).length;
   const isCreator = group.createdBy === profile.data?.userId;
-  const canDisciple = isDisciplerTier(effectiveTier(profile.data));
   const rel = (discipleships.data ?? []).find((r) => r.groupId === group.id);
-  // In a big or public group, per-person state gives way to a single bar — see
+  // In a big group, per-person state gives way to a single count — see
   // showsIndividualStatus. Nudging rides on the same line: if we won't say who
   // is behind, we certainly won't let anyone poke them about it.
-  const individualStatus = showsIndividualStatus(group.groupType, group.members.length);
+  const individualStatus = showsIndividualStatus(group.members.length);
   const iAmDone =
     localDone || !!group.members.find((m) => m.userId === profile.data?.userId)?.doneToday;
   // No plan means there's nothing to be nudged about yet.
@@ -720,7 +705,7 @@ export default function GroupPage() {
                     dayNumber={group.currentDay}
                     card={card}
                     muted={muted}
-                    calendarPaced={isCalendarPaced(group.groupType)}
+                    calendarPaced={isCalendarPaced(group.members.length)}
                   />
                   <Pressable
                     onPress={() => router.push(groupReadingHref(group) ?? "/plans")}
@@ -796,7 +781,6 @@ export default function GroupPage() {
             rel={rel}
             myUserId={profile.data?.userId}
             accent={config.color}
-            canDisciple={canDisciple}
           />
         )}
 

@@ -141,7 +141,6 @@ export async function notifyGroupCompleteIfDone(
       .select({
         name: groups.name,
         currentPlanStartedAt: groups.currentPlanStartedAt,
-        groupType: groups.groupType,
       })
       .from(groups)
       .where(eq(groups.id, groupId))
@@ -153,11 +152,8 @@ export async function notifyGroupCompleteIfDone(
       .from(groupMembers)
       .where(eq(groupMembers.groupId, groupId));
 
-    // Gated on SIZE, not on pacing. A Medium Group moves its day on the clock
-    // rather than waiting for everyone, but six people all finishing anyway is
-    // still a moment worth marking — tying this to pacing would have thrown it
-    // away as a side effect of that unrelated choice. Past ten it genuinely
-    // never happens, and scanning for it on every submission is wasted work.
+    // Past ten people "everyone finished" genuinely never happens, and scanning
+    // for it on every submission is wasted work. Same line as pacing.
     if (!isIntimate(allMembers.length)) continue;
 
     // Mid-day joiners aren't required for today's completion — but on the

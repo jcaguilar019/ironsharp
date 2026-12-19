@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, BookMarked, BookOpen, Car, CheckCircle, ChevronDown, ChevronRight, ChevronUp, Headphones, Lock, Map, Mic, Play, Trash2, Unlock, Users } from "lucide-react-native";
+import { ArrowUp, BookMarked, BookOpen, Car, CheckCircle, ChevronDown, ChevronRight, ChevronUp, Lock, Map, Play, Trash2, Unlock, Users } from "lucide-react-native";
 import { Screen } from "@/components/Screen";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/Button";
@@ -46,6 +46,7 @@ function parseFocusVerses(ref: string): string | null {
   const match = ref.match(/:(.+)$/);
   return match ? match[1].trim() : null;
 }
+import { isPro } from "@/lib/tiers";
 import { useProgress, useGroupDayResponses, useGroups, useDiscipleships, useCustomQuestion, useProfile, usePlanSubmissions, useDays } from "@/lib/queries";
 import { isCalendarPaced } from "@/lib/groupTypes";
 import { getDailyVerse } from "@/lib/doneVerse";
@@ -915,7 +916,6 @@ export default function DevotionalReader() {
     );
   };
 
-  const [showPlayMenu, setShowPlayMenu] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const cardYRef = useRef<number>(0);
@@ -971,6 +971,7 @@ export default function DevotionalReader() {
 
   // Only the group's creator/leader can end a shared plan for everyone.
   const profile = useProfile();
+  const pro = isPro(profile.data);
   const isGroupLeader =
     !!activeGroup &&
     activeGroup.members.some((m) => m.userId === profile.data?.userId && m.memberRole === "leader");
@@ -1146,6 +1147,27 @@ export default function DevotionalReader() {
   const totalDays = plan?.totalDays ?? 0;
   const isLastDay = totalDays > 0 && currentDay >= totalDays;
 
+  // Commute Mode reads the day aloud in the cloud voice and takes spoken
+  // answers. It's Pro (a paid voice per reading), and Pro isn't for sale yet,
+  // so a free member is told it's coming rather than shown a dead end.
+  const openCommuteMode = () => {
+    if (!pro) {
+      Alert.alert(
+        "Commute Mode is coming with Pro",
+        "Listen to the day's reading and answer out loud, hands-free. Pro isn't available yet. Everything else in IronSharp is free.",
+        [
+          { text: "OK", style: "cancel" },
+          { text: "About Pro", onPress: () => router.push("/settings/membership") },
+        ]
+      );
+      return;
+    }
+    // Carry the day across, or guided mode silently jumps back to the live day
+    // and advances the plan off a catch-up read.
+    const q = [groupId ? `groupId=${groupId}` : "", isBackfill ? `day=${currentDay}` : ""].filter(Boolean).join("&");
+    router.push(`/guided/${planId}${q ? `?${q}` : ""}`);
+  };
+
   const submit = useMutation({
     mutationFn: async () => {
       await ApiClient.saveSubmission({
@@ -1245,7 +1267,7 @@ export default function DevotionalReader() {
     // closes on the schedule, in the catch-up pass — either way the plan slot
     // empties. Counting myself as done covers the last finisher, whose own flag
     // hasn't come back from the server yet.
-    const calendarPaced = !!activeGroup && isCalendarPaced(activeGroup.groupType);
+    const calendarPaced = !!activeGroup && isCalendarPaced(activeGroup.members.length);
     const groupFinished =
       !!activeGroup &&
       (!activeGroup.plan ||
@@ -1430,9 +1452,9 @@ export default function DevotionalReader() {
             </Pressable>
             {day ? (
               <Pressable
-                onPress={() => setShowPlayMenu(true)}
+                onPress={openCommuteMode}
                 accessibilityRole="button"
-                accessibilityLabel="Play options"
+                accessibilityLabel="Commute Mode"
                 hitSlop={8}
                 className="h-9 w-9 items-center justify-center rounded-full bg-primary/10 active:opacity-70"
               >
@@ -1443,64 +1465,6 @@ export default function DevotionalReader() {
         }
       />
 
-      {/* Play mode picker */}
-      {showPlayMenu && (
-        <Modal
-          transparent
-          animationType="fade"
-          onRequestClose={() => setShowPlayMenu(false)}
-        >
-          <Pressable
-            className="flex-1"
-            onPress={() => setShowPlayMenu(false)}
-          >
-            <View
-              className="absolute right-4 top-14 w-64 overflow-hidden rounded-2xl border border-border shadow-lg"
-              style={{ backgroundColor: cardBg }}
-            >
-              <Pressable
-                onPress={() => setShowPlayMenu(false)}
-                className="flex-row items-start gap-3 px-4 py-3.5 active:opacity-70"
-              >
-                <View className="mt-0.5 h-8 w-8 items-center justify-center rounded-lg bg-muted">
-                  <Headphones size={16} color={muted} />
-                </View>
-                <View className="flex-1">
-                  <Text className="font-sans-semibold text-sm text-foreground">
-                    Listen Only
-                  </Text>
-                  <Text className="mt-0.5 text-xs text-muted-foreground">
-                    Reads the devotional aloud
-                  </Text>
-                </View>
-              </Pressable>
-
-              <Pressable
-                onPress={() => {
-                  setShowPlayMenu(false);
-                  // Carry the day across, or guided mode silently jumps back to
-                  // the live day and advances the plan off a catch-up read.
-                  const q = [groupId ? `groupId=${groupId}` : "", isBackfill ? `day=${currentDay}` : ""].filter(Boolean).join("&");
-                  router.push(`/guided/${planId}${q ? `?${q}` : ""}`);
-                }}
-                className="flex-row items-start gap-3 border-t border-border px-4 py-3.5 active:opacity-70"
-              >
-                <View className="mt-0.5 h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                  <Mic size={16} color={primary} />
-                </View>
-                <View className="flex-1">
-                  <Text className="font-sans-semibold text-sm text-foreground">
-                    Commute Mode
-                  </Text>
-                  <Text className="mt-0.5 text-xs text-muted-foreground">
-                    Reads aloud, pauses, and transcribes your spoken answers
-                  </Text>
-                </View>
-              </Pressable>
-            </View>
-          </Pressable>
-        </Modal>
-      )}
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}

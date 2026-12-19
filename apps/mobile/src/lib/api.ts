@@ -258,7 +258,9 @@ export type Group = {
   id: string;
   name: string;
   // Must stay in sync with GROUP_TYPES in apps/server/src/lib/group-types.ts and
-  // GROUP_TYPE_CONFIG in src/lib/groupTypes.ts. "community" is labelled "Church".
+  // GROUP_TYPE_CONFIG in src/lib/groupTypes.ts. New groups are only ever
+  // "one-on-one" or "small-group" (labelled "Group"); the rest are retired values
+  // that still read as an ordinary Group.
   groupType: "one-on-one" | "small-group" | "medium-group" | "large-group" | "community";
   inviteCode: string;
   /** The group's creator — the only member who can end it or remove others. */
@@ -558,14 +560,6 @@ export const ApiClient = {
       method: "PATCH",
       body: JSON.stringify(patch),
     }),
-  redeemPromo: (code: string) =>
-    api<{ profile: Profile; tier: string; discountPercent?: number; label?: string }>(
-      "/api/profile/redeem-promo",
-      {
-        method: "POST",
-        body: JSON.stringify({ code }),
-      }
-    ),
   deleteAccount: () =>
     api<{ ok: boolean }>("/api/profile", { method: "DELETE" }),
   savePushToken: (token: string) =>
@@ -577,13 +571,6 @@ export const ApiClient = {
     api<{ ok: boolean }>("/api/profile/notification-prefs", {
       method: "PATCH",
       body: JSON.stringify(prefs),
-    }),
-  validateFamilyCode: (code: string) =>
-    api<{ valid: boolean }>(`/api/profile/family/validate?code=${encodeURIComponent(code)}`),
-  joinFamily: (code: string) =>
-    api<{ profile: Profile }>("/api/profile/family/join", {
-      method: "POST",
-      body: JSON.stringify({ code }),
     }),
 
   getGenerateTokens: () =>

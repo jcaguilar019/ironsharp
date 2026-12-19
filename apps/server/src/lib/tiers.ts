@@ -1,66 +1,17 @@
+/**
+ * Membership, simplified (2026-12-19).
+ *
+ * The app is free. Every feature people can reach is open to everyone, with no
+ * caps on groups, plans or discipleship. Two things are Pro: Commute Mode (paid
+ * cloud narration) and creating your own devotional (AI generation). Pro isn't
+ * for sale yet; the people who hold it are the team's testers.
+ *
+ * The four stored tier values predate this and are kept as-is so no account
+ * changes. Any value other than "free" counts as Pro.
+ */
 export type MembershipTier = "free" | "connect" | "sharpen" | "family";
 
-export interface TierLimits {
-  planUnlocksPerMonth: number; // Infinity = unlimited
-  aiTokensPerMonth: number;
-  commuteMode: boolean;
-  maxGroupSize: number;    // groups the user can CREATE (Infinity = unlimited)
-  sharingCircle: number;   // max shared-plan members including self (Infinity = unlimited)
-  outsideGroupsMax: number;
-  outsideGroupMaxSize: number;
+/** Whether this tier unlocks the Pro features. */
+export function hasPro(tier: string | null | undefined): boolean {
+  return !!tier && tier !== "free";
 }
-
-export const TIER_LIMITS: Record<MembershipTier, TierLimits> = {
-  free: {
-    planUnlocksPerMonth: 3,
-    aiTokensPerMonth: 0,
-    commuteMode: false,
-    maxGroupSize: 3,
-    sharingCircle: 3,
-    outsideGroupsMax: 1,
-    outsideGroupMaxSize: Infinity,
-  },
-  connect: {
-    planUnlocksPerMonth: 5,
-    aiTokensPerMonth: 1,
-    commuteMode: true,
-    maxGroupSize: 5,
-    sharingCircle: 5,
-    outsideGroupsMax: 1,
-    outsideGroupMaxSize: 8,
-  },
-  sharpen: {
-    planUnlocksPerMonth: Infinity,
-    aiTokensPerMonth: 2,
-    commuteMode: true,
-    maxGroupSize: Infinity,
-    sharingCircle: Infinity,
-    outsideGroupsMax: Infinity,
-    outsideGroupMaxSize: Infinity,
-  },
-  family: {
-    planUnlocksPerMonth: Infinity,
-    aiTokensPerMonth: 2,
-    commuteMode: true,
-    maxGroupSize: Infinity,
-    sharingCircle: Infinity,
-    outsideGroupsMax: Infinity,
-    outsideGroupMaxSize: Infinity,
-  },
-};
-
-export const UPGRADE_PATH: Record<MembershipTier, MembershipTier | null> = {
-  free: "connect",
-  connect: "sharpen",
-  sharpen: "family",
-  family: null,
-};
-
-export const TIER_NAMES: Record<MembershipTier, string> = {
-  free: "Free",
-  connect: "Connect",
-  sharpen: "Sharpen",
-  family: "Family",
-};
-
-export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;

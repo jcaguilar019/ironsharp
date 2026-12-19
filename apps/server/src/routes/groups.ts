@@ -13,28 +13,23 @@ import {
   planRuns,
 } from "../db/schema.js";
 import { requireAuth, type AppEnv } from "../middleware/auth.js";
-import { TIER_LIMITS, TIER_NAMES, type MembershipTier } from "../lib/tiers.js";
 import { clientDateString, clientDayWindow } from "../lib/localday.js";
 import { activeGroupRun, closeRun, ensureGroupRun, groupRuns, setRunDay } from "../lib/plan-runs.js";
 import {
   GROUP_TYPES,
-  RESTRICTED_TYPES,
   isCalendarPaced,
   isIntimate,
-  maxMembersFor,
-  promotionFor,
+  joinBlockedReason,
 } from "../lib/group-types.js";
 import { blockedFromStarting } from "../lib/plan-access.js";
-import { isAdmin } from "../lib/admin.js";
 import { notifyNudge } from "../lib/push.js";
 
 export const groupsRoute = new Hono<AppEnv>();
 groupsRoute.use("*", requireAuth);
 
 // Must stay in sync with GROUP_TYPE_CONFIG in apps/mobile/src/lib/groupTypes.ts.
-// The ladder lives in lib/group-types.ts; this schema just accepts what's on it.
-// "family" was retired 2026-08-25 — it named a relationship while every other
-// type named a size, and its rows were migrated to small-group.
+// Two kinds: one-on-one, and "small-group" (labelled just "Group"). See
+// lib/group-types.ts.
 
 const createGroupSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -128,7 +123,11 @@ groupsRoute.get("/", async (c) => {
       // date-derived day becomes safe and is the more honest behavior.
       if (group.currentPlanId && group.currentDay) {
         let dayIsStale = false;
-        if (isCalendarPaced(group.groupType)) {
+        const [headcount] = await db
+          .select({ value: count() })
+          .from(groupMembers)
+          .where(eq(groupMembers.groupId, group.id));
+        if (isCalendarPaced(headcount?.value ?? 0)) {
           if (group.currentDayStartedAt) {
             dayIsStale = group.currentDayStartedAt < todayStart;
           } else {
@@ -511,15 +510,6 @@ groupsRoute.post("/", async (c) => {
   if (!parsed.success) return c.json({ error: parsed.error.issues[0]?.message ?? "Invalid body" }, 400);
   const { name, groupType } = parsed.data;
 
-  // Church-scale groups are staff-only. Everything below 30 is anyone's to make;
-  // a congregation-wide reading is not, so it never starts by accident.
-  if (RESTRICTED_TYPES.has(groupType) && !(await isAdmin(userId))) {
-    return c.json(
-      { error: "Church groups are set up by church staff. Pick a size below that to start your own." },
-      403
-    );
-  }
-
   // Next display_order for this user
   const [maxRow] = await db
     .select({ maxOrder: sql<number>`coalesce(max(${groupMembers.displayOrder}), -1)` })
@@ -572,47 +562,22 @@ groupsRoute.post("/join", async (c) => {
     .limit(1);
   if (existing) return c.json({ error: "Already a member of this group" }, 409);
 
-  // Enforce creator's tier group size limit
-  const [creatorProfile] = await db
-    .select({ membershipTier: profiles.membershipTier })
-    .from(profiles)
-    .where(eq(profiles.userId, group.createdBy))
-    .limit(1);
-
-  const creatorTier = (creatorProfile?.membershipTier ?? "free") as MembershipTier;
-  const maxSize = TIER_LIMITS[creatorTier].maxGroupSize;
-
   const [maxRow] = await db
     .select({ maxOrder: sql<number>`coalesce(max(${groupMembers.displayOrder}), -1)` })
     .from(groupMembers)
     .where(eq(groupMembers.userId, userId));
   const nextOrder = (maxRow?.maxOrder ?? -1) + 1;
 
-  const staff = await isAdmin(userId);
-
-  // Wrap size check + insert in a transaction so two concurrent joins can't
-  // both pass the limit check before either one has committed. Two separate
-  // ceilings apply and the lower one wins: the creator's membership tier (what
-  // they've paid for) and the group's own type (what it says it is).
-  let tooFull = false;
-  let laddered: string | null = null;
+  // Groups take anyone; only a one-on-one has a ceiling. The size check and the
+  // insert share a transaction so two people can't both slip into a one-on-one.
+  let blocked: string | null = null;
   await db.transaction(async (tx) => {
     const [sizeRow] = await tx
       .select({ count: count() })
       .from(groupMembers)
       .where(eq(groupMembers.groupId, group.id));
-    const newSize = (sizeRow?.count ?? 0) + 1;
-
-    if (maxSize !== Infinity && newSize > maxSize) {
-      tooFull = true;
-      return;
-    }
-
-    const move = promotionFor(group.groupType, newSize, staff);
-    if (move.kind === "blocked") {
-      laddered = move.reason;
-      return;
-    }
+    blocked = joinBlockedReason(group.groupType, (sizeRow?.count ?? 0) + 1);
+    if (blocked) return;
 
     await tx.insert(groupMembers).values({
       groupId: group.id,
@@ -620,27 +585,9 @@ groupsRoute.post("/join", async (c) => {
       memberRole: "member",
       displayOrder: nextOrder,
     });
-
-    // The group outgrew its type — move it up a rung in the same transaction,
-    // so its size and its label can never disagree.
-    if (move.kind === "promote") {
-      await tx
-        .update(groups)
-        .set({ groupType: move.to, updatedAt: new Date() })
-        .where(eq(groups.id, group.id));
-    }
   });
 
-  if (laddered) return c.json({ error: laddered }, 403);
-
-  if (tooFull) {
-    return c.json(
-      {
-        error: `This group is full. The group creator's ${TIER_NAMES[creatorTier]} plan supports up to ${maxSize} members.`,
-      },
-      403
-    );
-  }
+  if (blocked) return c.json({ error: blocked }, 403);
 
   return c.json({ group: { id: group.id, name: group.name } }, 201);
 });
@@ -694,77 +641,38 @@ groupsRoute.post("/:id/members", async (c) => {
     .limit(1);
   if (!target) return c.json({ error: "User not found" }, 404);
 
-  // Enforce creator's tier group size limit
   const [group] = await db
-    .select({ createdBy: groups.createdBy, groupType: groups.groupType })
+    .select({ groupType: groups.groupType })
     .from(groups)
     .where(eq(groups.id, groupId))
     .limit(1);
+  if (!group) return c.json({ error: "Group not found" }, 404);
 
-  let maxSize: number = Infinity;
-  let creatorTier: MembershipTier = "free";
-  if (group) {
-    const [creatorProfile] = await db
-      .select({ membershipTier: profiles.membershipTier })
-      .from(profiles)
-      .where(eq(profiles.userId, group.createdBy))
-      .limit(1);
-    creatorTier = (creatorProfile?.membershipTier ?? "free") as MembershipTier;
-    maxSize = TIER_LIMITS[creatorTier].maxGroupSize;
-  }
-
+  // display_order orders each person's OWN list of groups, so the new member's
+  // slot comes from their groups, not this group's members.
   const [maxRow] = await db
     .select({ maxOrder: sql<number>`coalesce(max(${groupMembers.displayOrder}), -1)` })
     .from(groupMembers)
-    .where(eq(groupMembers.groupId, groupId));
+    .where(eq(groupMembers.userId, targetUserId));
   const nextOrder = (maxRow?.maxOrder ?? -1) + 1;
 
-  const staff = await isAdmin(userId);
-
-  // Same two ceilings as joining by code — see that handler for the reasoning.
-  let tooFull = false;
-  let laddered: string | null = null;
+  // Same rule as joining by code: only a one-on-one has a ceiling.
+  let blocked: string | null = null;
   await db.transaction(async (tx) => {
     const [sizeRow] = await tx
       .select({ count: count() })
       .from(groupMembers)
       .where(eq(groupMembers.groupId, groupId));
-    const newSize = (sizeRow?.count ?? 0) + 1;
-
-    if (maxSize !== Infinity && newSize > maxSize) {
-      tooFull = true;
-      return;
-    }
-
-    const move = promotionFor(group?.groupType ?? "", newSize, staff);
-    if (move.kind === "blocked") {
-      laddered = move.reason;
-      return;
-    }
+    blocked = joinBlockedReason(group.groupType, (sizeRow?.count ?? 0) + 1);
+    if (blocked) return;
 
     await tx
       .insert(groupMembers)
       .values({ groupId, userId: targetUserId, memberRole: "member", displayOrder: nextOrder })
       .onConflictDoNothing();
-
-    if (move.kind === "promote") {
-      await tx
-        .update(groups)
-        .set({ groupType: move.to, updatedAt: new Date() })
-        .where(eq(groups.id, groupId));
-    }
   });
 
-  if (laddered) return c.json({ error: laddered }, 403);
-
-  if (tooFull) {
-    return c.json(
-      {
-        error: `This group is full. The ${TIER_NAMES[creatorTier]} plan supports up to ${maxSize} members. Upgrade to add more.`,
-      },
-      403
-    );
-  }
+  if (blocked) return c.json({ error: blocked }, 403);
 
   return c.json({ ok: true }, 201);
 });
@@ -843,16 +751,14 @@ groupsRoute.post("/:id/nudge", async (c) => {
     .limit(1);
   if (!group) return c.json({ error: "Group not found" }, 404);
 
-  // Mirrors showsIndividualStatus() in apps/mobile/src/lib/groupTypes.ts. Size
-  // and type both gate it: a big group makes nudging a chore, and a public one
-  // makes it singling out however few people are in it. The client hides the
-  // affordance on the same terms, so this only catches a stale or forged call.
+  // Mirrors showsIndividualStatus() in apps/mobile/src/lib/groupTypes.ts: past
+  // ten people nudging becomes a chore. The client hides the affordance on the
+  // same terms, so this only catches a stale or forged call.
   const [sizeRow] = await db
     .select({ value: count() })
     .from(groupMembers)
     .where(eq(groupMembers.groupId, groupId));
-  const publicType = !isIntimate(maxMembersFor(group.groupType));
-  if (!isIntimate(sizeRow?.value ?? 0) || publicType) {
+  if (!isIntimate(sizeRow?.value ?? 0)) {
     return c.json({ error: "Nudging isn't available in this group." }, 400);
   }
 
@@ -1174,11 +1080,12 @@ groupsRoute.patch("/:id/day", async (c) => {
   // true anyway, so allDone stays false rather than reporting a fiction.
   let allDone = false;
 
-  if (!isCalendarPaced(grp.groupType)) {
-    const allMembers = await db
-      .select({ doneToday: groupMembers.doneToday, userId: groupMembers.userId, joinedAt: groupMembers.joinedAt })
-      .from(groupMembers)
-      .where(eq(groupMembers.groupId, groupId));
+  const allMembers = await db
+    .select({ doneToday: groupMembers.doneToday, userId: groupMembers.userId, joinedAt: groupMembers.joinedAt })
+    .from(groupMembers)
+    .where(eq(groupMembers.groupId, groupId));
+
+  if (!isCalendarPaced(allMembers.length)) {
 
     // Members invited mid-day aren't required for today — otherwise inviting
     // someone freezes the group until tomorrow's catch-up. The pass only

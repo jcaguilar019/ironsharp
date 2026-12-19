@@ -15,7 +15,6 @@ import { Button } from "@/components/Button";
 import { BottomSheet } from "@/components/BottomSheet";
 import { Input } from "@/components/Input";
 import { useThemeColor } from "@/components/useThemeColor";
-import { ApiClient } from "@/lib/api";
 import { US_STATES } from "@/lib/usStates";
 import { useProfile } from "@/lib/queries";
 import { useAvatarPicker } from "@/lib/useAvatarPicker";
@@ -169,10 +168,6 @@ export default function OnboardingSurvey() {
   const [usState, setUsState] = useState(survey.state ?? "");
   const [city, setCity] = useState(survey.city ?? "");
   const [education, setEducation] = useState(survey.education ?? "");
-  const [familyJoinCode, setFamilyJoinCode] = useState("");
-  const [validatingCode, setValidatingCode] = useState(false);
-  const [familyCodeError, setFamilyCodeError] = useState("");
-  const [validatedFamilyCode, setValidatedFamilyCode] = useState("");
   const [churchOption, setChurchOption] = useState<ChurchOption>(
     survey.hasChurch === true ? "yes" : survey.hasChurch === false ? "no" : null
   );
@@ -183,13 +178,11 @@ export default function OnboardingSurvey() {
   const [relationshipStatus, setRelationshipStatus] = useState(survey.relationshipStatus ?? "");
   const [hasKids, setHasKids] = useState<boolean | null>(survey.hasKids ?? null);
 
-  const isMiddleSchool = education === MIDDLE_SCHOOL;
-
   const canContinue =
     step === 1 ? name.trim().length > 0 :
     step === 2 ? Number(age) > 0 && !!gender :
     step === 3 ? !!usState :
-    step === 4 ? !!education && (!isMiddleSchool || familyJoinCode.trim().length === 6) :
+    step === 4 ? !!education :
     step === 5 ? churchOption !== null :
     step === 6 ? devotionalRating !== null && !!faithJourney :
     step === 7 ? goals.length > 0 :
@@ -208,7 +201,6 @@ export default function OnboardingSurvey() {
         state: usState,
         city,
         education: education || null,
-        familyJoinCode: validatedFamilyCode || null,
         hasChurch: churchOption === "yes" ? true : churchOption === "no" ? false : false,
         churchName: churchOption === "yes" ? churchName : "",
         devotionalRating,
@@ -221,33 +213,11 @@ export default function OnboardingSurvey() {
     }
   };
 
-  const handleContinue = async () => {
-    // The family code (middle-schoolers) validates before leaving its step.
-    if (step === 4 && isMiddleSchool && validatedFamilyCode !== familyJoinCode.trim().toUpperCase()) {
-      setValidatingCode(true);
-      setFamilyCodeError("");
-      try {
-        const result = await ApiClient.validateFamilyCode(familyJoinCode.trim().toUpperCase());
-        if (result.valid) {
-          setValidatedFamilyCode(familyJoinCode.trim().toUpperCase());
-          advance();
-        } else {
-          setFamilyCodeError("That code doesn't match any Family account. Check with your parent or guardian.");
-        }
-      } catch {
-        setFamilyCodeError("Couldn't verify the code. Check your connection and try again.");
-      } finally {
-        setValidatingCode(false);
-      }
-      return;
-    }
-    advance();
-  };
+  const handleContinue = () => advance();
 
   const goBack = () => {
     if (step > 1) {
       setStep((s) => s - 1);
-      setFamilyCodeError("");
       scrollRef.current?.scrollTo({ y: 0, animated: false });
     }
   };
@@ -406,7 +376,7 @@ export default function OnboardingSurvey() {
             </View>
           )}
 
-          {/* ── 4: Education (+ family code for middle-schoolers) ── */}
+          {/* ── 4: Education ── */}
           {step === 4 && (
             <View>
               <Text className="font-serif text-2xl font-bold text-foreground mb-6">
@@ -423,34 +393,6 @@ export default function OnboardingSurvey() {
                 ))}
               </View>
 
-              {isMiddleSchool && (
-                <View className="mt-7">
-                  <Text className="font-serif text-lg font-bold leading-snug text-foreground mb-2">
-                    Enter your family code
-                  </Text>
-                  <Text className="mb-4 text-sm text-muted-foreground leading-relaxed">
-                    A parent or guardian with a Family membership will have a 6-character code to share with you.
-                  </Text>
-                  <Input
-                    placeholder="e.g. IRON34"
-                    value={familyJoinCode}
-                    onChangeText={(t) => {
-                      setFamilyJoinCode(t.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6));
-                      setFamilyCodeError("");
-                    }}
-                    autoCapitalize="characters"
-                    autoCorrect={false}
-                    returnKeyType="done"
-                    onSubmitEditing={() => { if (canContinue) handleContinue(); }}
-                    style={{ letterSpacing: 4, fontSize: 22, textAlign: "center", fontFamily: "DMSans_700Bold" }}
-                  />
-                  {!!familyCodeError && (
-                    <Text className="mt-3 text-center text-sm text-destructive">
-                      {familyCodeError}
-                    </Text>
-                  )}
-                </View>
-              )}
             </View>
           )}
 
@@ -625,8 +567,7 @@ export default function OnboardingSurvey() {
       <View className="absolute bottom-0 left-0 right-0 border-t border-border bg-background px-6 py-4">
         <Button
           title={step === TOTAL ? "Finish" : "Continue"}
-          disabled={!canContinue || validatingCode}
-          loading={validatingCode}
+          disabled={!canContinue}
           onPress={handleContinue}
         />
       </View>

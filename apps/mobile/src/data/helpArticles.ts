@@ -30,7 +30,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         q: "Do I need to pay to use IronSharp?",
-        a: "No. The Free tier lets you browse the full plan library, unlock up to 3 plans per month, and do your daily devotional. Paid tiers unlock larger groups, AI-generated plans, and more.",
+        a: "No. IronSharp is free: every plan in the library, groups of any size, one-on-one discipleship, and your Bible Journey. A Pro membership with Commute Mode is coming later, but nothing you use today will ever be taken away.",
       },
       {
         q: "What does a daily devotional look like?",
@@ -75,7 +75,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         q: "Where can I see past devotionals?",
-        a: "Your active personal plan is on the Home tab. Group plans show in the Groups tab — tap a group to open its devotional. Completed plans are under Profile → Completed Plans.",
+        a: "Inside any devotional, tap the bookmark button at the top to see your past entries. Finished plans are under Profile → Completed Plans.",
       },
       {
         q: "What happens if I miss a day?",
@@ -83,7 +83,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         q: "Is there a read-aloud or audio option?",
-        a: "Yes — it's called Commute Mode. It reads the passage and reflection questions aloud, then lets you respond out loud, hands-free. Open any devotional, tap the play button, and choose Commute Mode.",
+        a: "It's called Commute Mode, and it's coming with Pro. It reads the passage and questions aloud, then lets you answer out loud, hands-free. Pro isn't available yet.",
       },
     ],
   },
@@ -96,7 +96,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     articles: [
       {
         q: "What's a devotional plan?",
-        a: "A plan is a structured series of devotionals — 7, 14, or 21 days — focused on a book of the Bible or a specific theme. Each day builds on the last.",
+        a: "A plan walks through a book of the Bible one passage a day, with two questions to answer and space to pray. Each day builds on the last.",
       },
       {
         q: "How many personal plans can I run at once?",
@@ -108,11 +108,11 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         q: "How do I start a plan?",
-        a: "For a personal plan, open Home and tap Start a plan. For a group, open the Groups tab and tap New plan — you'll name the group, choose its plan, and invite people, all in one flow.",
+        a: "For a personal plan, open the Plans tab and tap Start a personal plan. For a group, tap New group on the Plans tab: you'll name the group, pick its plan, and invite people, all in one flow.",
       },
       {
         q: "Where do I find new plans?",
-        a: "Tap New plan in the Groups tab (or Start a plan on Home) to browse the library by category — Men's, Women's, Marriage, Family, Books of the Bible, and more — or generate your own with AI.",
+        a: "Open the Plans tab and tap Browse the plan library. Plans are listed in Bible order, and you can search by book.",
       },
       {
         q: "What happens when I finish a plan?",
@@ -129,60 +129,35 @@ export const HELP_SECTIONS: HelpSection[] = [
     articles: [
       {
         q: "What is a group?",
-        a: "A group is a small set of people reading the same devotional together. Each member does their day independently, and the group advances to the next day once everyone has completed it. Groups are where IronSharp's accountability actually happens.",
+        a: "A group is people reading the same plan together, any size you like. Each person does the day on their own time, and the group moves forward together. Groups are where IronSharp's accountability actually happens.",
       },
       {
         q: "How do I create a group?",
-        a: "Open the Groups tab and tap the + button. Name your group, choose a type (one-on-one, family, small group, etc.), and share the invite code with whoever you want to add.",
+        a: "Open the Plans tab and tap New group. Choose Group (any size) or One-on-One (just the two of you, with discipleship tools), name it, pick a plan, and share the invite code.",
       },
       {
         q: "How does someone join my group?",
-        a: "Share your group's invite code with them. They enter it in the Groups tab under Join Group. That's it.",
+        a: "Share your group's invite code with them. They open the Plans tab, tap Join with code, and enter it. That's it.",
       },
       {
         q: "How does group day progression work?",
-        a: "Every member needs to complete their devotional before the group moves to the next day. Once the last person submits, the group advances together. This keeps everyone accountable — no one gets left behind.",
+        a: "In groups of 10 or fewer, the group moves to the next day once everyone has finished, so no one gets left behind. Bigger groups move forward one day at a time on the calendar, so one person can't hold everyone up. Missed a day? You can still go back and read it.",
       },
       {
         q: "Where do I open my group's devotional?",
-        a: "Open the Groups tab, tap your group's card, and use the Open Devotional button.",
+        a: "Tap the group on Home, or open the Plans tab, tap your group, and use Open Devotional.",
       },
       {
         q: "Can I assign a plan to my group?",
-        a: "Yes — it's built in. Tapping New plan creates the group and picks its plan together. For a group that doesn't have a plan yet, open it in the Groups tab and tap Choose a plan.",
+        a: "Yes. New group creates the group and picks its plan together. For a group that doesn't have a plan yet, open it from the Plans tab and tap Choose a plan.",
       },
       {
         q: "Who can see my answers?",
-        a: "Only members of the group you submitted them in. Your answers are never public and never used for AI training.",
+        a: "Only members of the group you submitted them in, and you can mark any answer private. Your answers are never public and never used for AI training.",
       },
       {
         q: "How do I leave a group?",
-        a: "Open the group settings and choose Leave Group. If you created the group, you can also delete it entirely.",
-      },
-    ],
-  },
-  {
-    id: "family",
-    title: "Family Plan",
-    icon: "🏠",
-    accent: "#7FAF8A",
-    accentPale: "#7FAF8A22",
-    articles: [
-      {
-        q: "What's included in the Family plan?",
-        a: "The Family plan ($9.99/mo or $96/yr) covers 4 accounts — 2 parent accounts and 2 child accounts — each with everything in the Sharpen tier. Additional child accounts are $1.99/mo or $20/yr each.",
-      },
-      {
-        q: "What are child accounts?",
-        a: "Child accounts have the same devotional experience as adult accounts but with a few restrictions by default: no AI-generated plans and limited access to outside groups. A high school flag on the account lifts those restrictions.",
-      },
-      {
-        q: "Are there youth-specific devotionals?",
-        a: "Age-appropriate devotional content and a parent dashboard are on the roadmap. Right now all accounts share the same plan library.",
-      },
-      {
-        q: "Can child accounts join groups?",
-        a: "Child accounts can be added to family groups. Joining outside groups with a church leader's approval is a future feature tied to church roles.",
+        a: "Open the group and scroll to the bottom. Choose Leave group, or if you started the group, you can end it for everyone.",
       },
     ],
   },
@@ -199,11 +174,11 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         q: "How do I change my password?",
-        a: "Open the Profile tab, tap Profile, then Change Password.",
+        a: "Sign out from the Profile tab, then on the sign-in screen tap Forgot password. We'll email you a link to set a new one.",
       },
       {
         q: "How do I delete my account?",
-        a: "Settings → Delete Account. This permanently removes your profile, answers, and group memberships. Email support@ironsharp.app if you run into any issues.",
+        a: "Open the Profile tab, scroll to the bottom, and tap Delete Account. This permanently removes your profile, answers, and group memberships. Email support@ironsharp.app if you run into any issues.",
       },
       {
         q: "Where is my data stored?",
@@ -212,39 +187,19 @@ export const HELP_SECTIONS: HelpSection[] = [
     ],
   },
   {
-    id: "billing",
-    title: "Subscriptions & Billing",
-    icon: "💳",
-    accent: "#C4937A",
-    accentPale: "#C4937A22",
+    id: "membership",
+    title: "Free & Pro",
+    icon: "✧",
+    accent: "#C49A78",
+    accentPale: "#C49A7822",
     articles: [
       {
-        q: "What plans are available?",
-        a: "Free, Connect ($2.99/mo or $25/yr), Sharpen ($4.99/mo or $48/yr), and Family ($9.99/mo or $96/yr). See the Plans page for a full feature comparison.",
+        q: "Is IronSharp really free?",
+        a: "Yes. Every reading plan, groups of any size, one-on-one discipleship, your Bible Journey, and church devotionals are free, with no limits and no ads.",
       },
       {
-        q: "What does Connect include?",
-        a: "Unlock up to 5 plans/month, 1 AI-generated plan token per month, and groups of up to 5 people.",
-      },
-      {
-        q: "What does Sharpen include?",
-        a: "Unlimited plan unlocks, 2 AI-generated plan tokens per month, and unlimited groups of any size.",
-      },
-      {
-        q: "How do I upgrade or downgrade?",
-        a: "Profile → Membership → Change Plan. Upgrades take effect immediately; downgrades take effect at your next renewal.",
-      },
-      {
-        q: "How do I cancel?",
-        a: "Profile → Membership → Cancel. You keep access until the end of your billing period.",
-      },
-      {
-        q: "Do you offer refunds?",
-        a: "We refund within 14 days of purchase if you haven't used a paid feature. Email support@ironsharp.app to request one.",
-      },
-      {
-        q: "Does my church get a discount?",
-        a: "Yes — we offer ministry licensing for groups of 25 or more. Email support@ironsharp.app for a quote.",
+        q: "What is Pro?",
+        a: "Pro will add Commute Mode (listen and answer out loud, hands-free) and the ability to create your own devotional. It isn't available to buy yet. You can see it under Profile → Membership.",
       },
     ],
   },
@@ -261,11 +216,11 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         q: "My group isn't advancing to the next day.",
-        a: "Every member needs to submit their devotional before the group moves forward. Check the group card — it shows a checkmark next to each member who has completed the day.",
+        a: "In groups of 10 or fewer, everyone needs to finish the day before the group moves on. Open the group to see who's done. Bigger groups move forward on their own each day.",
       },
       {
         q: "I assigned a plan to my group but it still shows as personal.",
-        a: "Open the devotional from your group's card in the Groups tab — that opens it in group context. Opening the same plan from Home shows your personal progress instead.",
+        a: "Open the devotional from your group (on Home or the Plans tab). That opens the group's copy. Opening the same plan as your personal plan shows your own progress instead.",
       },
       {
         q: "My streak disappeared.",

@@ -34,7 +34,7 @@ import { DiscipleChip } from "@/components/DiscipleChip";
 import { useToast } from "@/components/Toast";
 import { Avatar } from "@/components/Avatar";
 import { useGroups, useDiscipleships, useActiveDevotional } from "@/lib/queries";
-import { GROUP_TYPE_CONFIG } from "@/lib/groupTypes";
+import { groupTypeConfig } from "@/lib/groupTypes";
 import {
   ApiClient,
   ApiError,
@@ -422,7 +422,7 @@ export default function GroupsScreen() {
               className="items-center px-4 py-5"
             >
               <Text style={{ color: primary }} className="font-sans-semibold text-base">Start a personal plan</Text>
-              <Text className="mt-0.5 text-xs text-muted-foreground">Browse the library or create your own</Text>
+              <Text className="mt-0.5 text-xs text-muted-foreground">Pick any book from the library</Text>
             </Pressable>
           )}
 
@@ -458,14 +458,14 @@ export default function GroupsScreen() {
                   onPress={() => router.push("/plans/new")}
                   className="h-11 items-center justify-center rounded-xl bg-primary px-6"
                 >
-                  <Text className="text-sm font-semibold text-primary-foreground">New Plan/Group</Text>
+                  <Text className="text-sm font-semibold text-primary-foreground">New group</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => setShowJoin(true)}
                   style={{ borderWidth: 1, borderColor: border }}
                   className="h-11 items-center justify-center rounded-xl px-6"
                 >
-                  <Text style={{ color: fg }} className="text-sm font-semibold">Join with Code</Text>
+                  <Text style={{ color: fg }} className="text-sm font-semibold">Join with code</Text>
                 </Pressable>
               </View>
             </View>
@@ -473,7 +473,7 @@ export default function GroupsScreen() {
             <>
           <View style={{ gap: 8 }}>
             {groupList.map((group) => {
-            const config = GROUP_TYPE_CONFIG[group.groupType] ?? { label: group.groupType, color: primary };
+            const config = groupTypeConfig(group.groupType);
             const doneCount = group.members.filter((m) => m.doneToday).length;
 
             return (
@@ -523,7 +523,7 @@ export default function GroupsScreen() {
               className="flex-row items-center gap-1.5 py-3"
             >
               <Plus size={15} color={primary} />
-              <Text style={{ color: primary }} className="text-sm font-semibold">New Plan/Group</Text>
+              <Text style={{ color: primary }} className="text-sm font-semibold">New group</Text>
             </Pressable>
             <Text style={{ color: border }}>·</Text>
             <Pressable

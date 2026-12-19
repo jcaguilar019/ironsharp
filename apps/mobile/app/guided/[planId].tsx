@@ -7,7 +7,8 @@ import { Screen } from "@/components/Screen";
 import { Button } from "@/components/Button";
 import { ErrorState } from "@/components/ErrorState";
 import { useThemeColor } from "@/components/useThemeColor";
-import { useProgress, useGroups, useDiscipleships, useCustomQuestion } from "@/lib/queries";
+import { useProgress, useGroups, useDiscipleships, useCustomQuestion, useProfile } from "@/lib/queries";
+import { isPro } from "@/lib/tiers";
 import { ApiClient } from "@/lib/api";
 import { useGuidedSession, type GuidedStep, type GuidedAnswers } from "@/lib/useGuidedSession";
 import { deferDailyNudgeToTomorrow } from "@/lib/notifications";
@@ -39,6 +40,7 @@ export default function GuidedDevotional() {
   const groupId = groupIdParam ?? null;
   const router = useRouter();
   const qc = useQueryClient();
+  const profileQ = useProfile();
 
   const primary = useThemeColor("primary");
   const muted = useThemeColor("muted-foreground");
@@ -213,6 +215,21 @@ export default function GuidedDevotional() {
     return (
       <Screen center>
         <ActivityIndicator color={primary} />
+      </Screen>
+    );
+  }
+  // Commute Mode is Pro. The reader only offers it to Pro members, so this
+  // catches a stale link rather than a normal path in.
+  if (profileQ.data && !isPro(profileQ.data)) {
+    return (
+      <Screen>
+        <ErrorState
+          title="Commute Mode is coming with Pro"
+          message="Pro isn't available yet. Everything else in IronSharp is free."
+        />
+        <View className="items-center pb-10">
+          <Button title="Back to the reading" variant="outline" onPress={() => router.back()} />
+        </View>
       </Screen>
     );
   }
