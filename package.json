@@ -16,10 +16,10 @@
     "node": ">=20"
   },
   "overrides": {
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "expo": "54.0.35",
-    "react-native-svg": "15.12.1"
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "expo": "58.1.4",
+    "react-native-svg": "15.16.0"
   },
   "dependencies": {
     "@neondatabase/auth": "0.3.0-beta",
