@@ -45,6 +45,8 @@ type Step = "group" | "plan" | "invite";
  * so they're created together. Who's it for → choose a plan → invite.
  * Also entered with ?groupId= to add a plan to an existing (plan-less) group.
  */
+const ROSTER_PREVIEW = 6;
+
 export default function NewPlanFlow() {
   const params = useLocalSearchParams<{
     type?: string;
@@ -356,7 +358,9 @@ export default function NewPlanFlow() {
                 <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 12, color: muted, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 8 }}>
                   In this group · {activeGroup.members.length}
                 </Text>
-                {activeGroup.members.map((m) => (
+                {/* A short list only: in a big group this is a scroll of names
+                    standing between you and the invite tools below. */}
+                {activeGroup.members.slice(0, ROSTER_PREVIEW).map((m) => (
                   <View key={m.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7 }}>
                     <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: withAlpha(accent, 0.13), alignItems: "center", justifyContent: "center" }}>
                       <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: accent }}>
@@ -370,6 +374,11 @@ export default function NewPlanFlow() {
                     <Check size={16} color={accent} />
                   </View>
                 ))}
+                {activeGroup.members.length > ROSTER_PREVIEW && (
+                  <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 13, color: muted, paddingTop: 4 }}>
+                    and {activeGroup.members.length - ROSTER_PREVIEW} more
+                  </Text>
+                )}
               </View>
             )}
             <MemberSearch
