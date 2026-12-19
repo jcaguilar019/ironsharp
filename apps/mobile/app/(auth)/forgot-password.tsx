@@ -5,6 +5,7 @@ import { Screen } from "@/components/Screen";
 import { Input } from "@/components/Input";
 import { Button } from "@/components/Button";
 import { authClient } from "@/lib/auth-client";
+import { useToast } from "@/components/Toast";
 
 /**
  * Password reset via Neon Auth's built-in email provider.
@@ -17,6 +18,7 @@ import { authClient } from "@/lib/auth-client";
  */
 export default function ForgotPassword() {
   const router = useRouter();
+  const toast = useToast();
   const [step, setStep] = useState<"email" | "reset">("email");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -65,7 +67,7 @@ export default function ForgotPassword() {
         Alert.alert("Couldn't reset password", error.message ?? "That code may be wrong or expired.");
         return;
       }
-      Alert.alert("Password updated", "You can now log in with your new password.");
+      toast.show("Password updated. Log in with your new one.");
       router.replace("/(auth)/login");
     } catch (err) {
       Alert.alert(

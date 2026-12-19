@@ -47,6 +47,7 @@ function parseFocusVerses(ref: string): string | null {
   return match ? match[1].trim() : null;
 }
 import { isPro } from "@/lib/tiers";
+import { ConfirmModal } from "@/components/ConfirmModal";
 import { useProgress, useGroupDayResponses, useGroups, useDiscipleships, useCustomQuestion, useProfile, usePlanSubmissions, useDays } from "@/lib/queries";
 import { isCalendarPaced } from "@/lib/groupTypes";
 import { getDailyVerse } from "@/lib/doneVerse";
@@ -972,6 +973,7 @@ export default function DevotionalReader() {
   // Only the group's creator/leader can end a shared plan for everyone.
   const profile = useProfile();
   const pro = isPro(profile.data);
+  const [showProNote, setShowProNote] = useState(false);
   const isGroupLeader =
     !!activeGroup &&
     activeGroup.members.some((m) => m.userId === profile.data?.userId && m.memberRole === "leader");
@@ -1152,14 +1154,7 @@ export default function DevotionalReader() {
   // so a free member is told it's coming rather than shown a dead end.
   const openCommuteMode = () => {
     if (!pro) {
-      Alert.alert(
-        "Commute Mode is coming with Pro",
-        "Listen to the day's reading and answer out loud, hands-free. Pro isn't available yet. Everything else in IronSharp is free.",
-        [
-          { text: "OK", style: "cancel" },
-          { text: "About Pro", onPress: () => router.push("/settings/membership") },
-        ]
-      );
+      setShowProNote(true);
       return;
     }
     // Carry the day across, or guided mode silently jumps back to the live day
@@ -1465,6 +1460,18 @@ export default function DevotionalReader() {
         }
       />
 
+
+      <ConfirmModal
+        visible={showProNote}
+        title="Commute Mode is coming with Pro"
+        message="Listen to the day's reading and answer out loud, hands-free. Pro isn't available yet. Everything else in IronSharp is free."
+        confirmLabel="About Pro"
+        onConfirm={() => {
+          setShowProNote(false);
+          router.push("/settings/membership");
+        }}
+        onCancel={() => setShowProNote(false)}
+      />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}

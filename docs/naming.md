@@ -51,5 +51,6 @@ user-facing strings follow this glossary.
 ## Other terms
 - **Commute Mode** — the hands-free, read-aloud + voice-response mode (internally the
   `guided/` route). Always "Commute Mode" to users.
-- Group types (user-facing labels): One-on-One, Family, Small Group, Large Group,
-  Church. (The "Church" group type is distinct from the Community tab.)
+- Group kinds (user-facing labels): One-on-One and Group. Group is any size;
+  older stored values (small/medium/large/church) all read as Group.
+- Membership (user-facing): Free and Pro. Pro is "coming soon".

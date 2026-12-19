@@ -60,7 +60,7 @@ export default function NewPlanScreen() {
   if (isError) {
     return (
       <Screen edges={["top", "bottom"]}>
-        <Header title="Choose a plan" subtitle="Browse or create" />
+        <Header title="Choose a plan" subtitle={isAdmin ? "Browse or create" : "Pick a book to read"} />
         <ErrorState
           message="We couldn't load plans. Check your connection and try again."
           onRetry={() => refetch()}
@@ -71,7 +71,7 @@ export default function NewPlanScreen() {
 
   return (
     <Screen edges={["top", "bottom"]}>
-      <Header title="Choose a plan" subtitle="Browse or create" />
+      <Header title="Choose a plan" subtitle={isAdmin ? "Browse or create" : "Pick a book to read"} />
       <ScrollView
         contentContainerClassName="mx-auto w-full max-w-lg px-6 py-6"
         showsVerticalScrollIndicator={false}

@@ -7,10 +7,10 @@ one-offs get migrated opportunistically.
 
 | Situation | Use | Example |
 |---|---|---|
-| Transient success, or you navigate away | **Toast** — `useToast().show("…")` | "Joined Men's Group", "Invite sent", "Code applied" |
+| Transient success, or you navigate away | **Toast** — `useToast().show("…")` | "Joined Men's Group", "Invite sent", "Password updated" |
 | Success tied to a form/section the user is looking at | **Inline confirmation** near the action | "Shared with the community ✓" under the Community post button |
 | Destructive / irreversible confirmation | **`ConfirmModal`** + `destructive`; quick ones can use native `Alert` | Delete group, cancel invite, end discipleship |
-| Recoverable error | **Inline error** near the field; `Alert` only if there's no field | promo-code error under the input |
+| Recoverable error | **Inline error** near the field; `Alert` only if there's no field | invite-code error under the input |
 | OS-level prompt | **native `Alert` / system dialog** | camera / mic / notification permission |
 
 Rules of thumb:
@@ -35,7 +35,7 @@ in `app/_layout.tsx`.
 
 Prefer these over hand-rolled `Pressable`/`TextInput`. Inline-styled controls are the
 **exception**, allowed only for widgets the shared components don't model:
-- **Code entry** (group invite code, promo code) — large, centered, letter-spaced.
+- **Code entry** (group invite code) — large, centered, letter-spaced.
 - **Search bars** — leading icon + clear button.
 - **Chat / question composers** — pill input paired with a send button.
 - **Chips / segmented toggles** — small, inline.
