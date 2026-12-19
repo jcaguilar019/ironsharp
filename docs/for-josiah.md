@@ -75,6 +75,12 @@ Things that can't ship over the air, or need Josiah's call. One line each.
     and Google's own in-app purchase.
   - **Sign in with Apple** isn't required while email/password is the only
     sign-in. Adding Google sign-in would make it required.
+- **Expo SDK 54 is four versions behind (found 2026-12-19).** The App Store's
+  Expo Go is now SDK 58 and refuses to open this project, so local phone
+  testing is blocked until either the SDK is upgraded (54 → 58, native, needs
+  a real build and a careful pass over every native package) or the team uses a
+  development build / your Mac's iOS Simulator. Stores also raise their minimum
+  SDK requirements over time, so this upgrade is coming either way.
 - **Crash reporting (Sentry).** When a page breaks on someone's phone, nothing tells us — the error goes to a developer console nobody is attached to. Native package, so it needs a build. Deferred 2026-08-06.
 - **Photo picker packages — FIXED in code 2026-08-06, needs a build to confirm.** The root list was still asking for the old `expo-image-picker` / `expo-image-manipulator` while the mobile list had the current ones, so both versions sat on disk — the same two-copies setup that caused the Completed Plans crash. Stale entries removed, lockfile re-synced, one version of each remains. **Josiah: install from the lockfile on a clean tree before the next build** — the duplicate only ever existed on a build machine last time.
 - **Sign-in package was unpinned.** `@neondatabase/auth` was set to `latest` in the mobile list, so two machines installing a week apart could get different versions of a beta auth SDK. Pinned to `0.3.0-beta` in both lists 2026-08-06 (matching what was already installed and locked). Nothing to do unless you want a newer one.
