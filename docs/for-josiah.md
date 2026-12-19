@@ -33,7 +33,34 @@ Things that can't ship over the air, or need Josiah's call. One line each.
   and the regrouped group types are already live. Only code-side changes are
   waiting.
 
-- **Verse numbers drift after a gap in the stored text.** In the KJV rows, Matthew 2, 22 and 26 and Mark 4, 7 and 8 each hold one fewer verse than a standard KJV, and each still ends on the correct final verse, so the missing verse is somewhere in the middle. The reader numbers verses by counting positions in the array, so after any gap every verse after it is displayed under the wrong number. Juan notes he has temporarily removed NLT and some other translations, and that the missing verses may or may not be present in those, so checking a second translation is the fastest way to find out whether this is a KJV import problem or something wider. Found 2026-08-06 while validating read-through passage references; full scope unknown without checking all 1,189 chapters against a reference.
+  **2026-12-19: the waiting pile grew.** The free-app pass (see the next item)
+  is on `main` too. Deploy the **server first, then publish the app update**:
+  the new app assumes the server no longer caps groups or plans, and an app
+  that's ahead of its server will show "free" while the old server still says
+  "group is full".
+
+- **IronSharp is free now (2026-12-19).** Everything is open to everyone: no
+  3-plans-a-month limit, no group size caps, discipler tools for all. Pro =
+  Commute Mode + create-your-own-devotional, shown as "coming soon", not for
+  sale. Any stored tier other than `free` counts as Pro, so the five Family
+  testers keep it and no account rows changed. Groups are One-on-One or Group
+  (stored as `small-group`, any size); the size ladder is gone and pacing,
+  per-person progress and nudging key off headcount (over 10 = on the clock).
+  Notification limits unchanged (5 / 10).
+  - **All app changes are JS-only** — `eas update` ships them, no new build.
+  - **Removed, on purpose:** the hard-coded promo codes (they were readable in
+    this public repo, so anyone could have given themselves Family), the family
+    code that blocked middle schoolers at sign-up, the 15-day upgrade pop-up,
+    and the dead Listen Only button. To make someone a tester now, set their
+    `membership_tier` to `family` in the database.
+  - **Left in the database, harmless:** `plan_unlocks_*`, `family_code`,
+    `family_account_id`, `promo_redemptions`. Nothing reads them anymore.
+  - **Commute Mode's cloud voice now refuses non-Pro accounts** on the server
+    (they fall back to the phone's voice). It used to be open to everyone.
+  - **Confirm `support@ironsharp.app` actually receives mail.** The Help Center
+    sends people there.
+
+- **Verse numbers drift after a gap in the stored text — FOUND 2026-12-19.** Compared every KJV chapter against the BBE copy and a public KJV. Exactly six verses are missing: Matthew 2:16, 22:1, 26:38 and Mark 4:40, 7:11, 8:8 (all six sit on a line break in the source, so the import likely dropped them). The fix is `apps/server/drizzle/0009_kjv_missing_verses.sql` (guarded, safe to re-run). Check the 2026-12-19 commit log for whether it was applied; if Matthew 2 still has 22 KJV verses, it was not. Three chapters run one verse long — 1 Samuel 20, 1 Kings 22, Revelation 12 — but that's versification (the last verse split differently), no words missing, left alone.
 - **Crash reporting (Sentry).** When a page breaks on someone's phone, nothing tells us — the error goes to a developer console nobody is attached to. Native package, so it needs a build. Deferred 2026-08-06.
 - **Photo picker packages — FIXED in code 2026-08-06, needs a build to confirm.** The root list was still asking for the old `expo-image-picker` / `expo-image-manipulator` while the mobile list had the current ones, so both versions sat on disk — the same two-copies setup that caused the Completed Plans crash. Stale entries removed, lockfile re-synced, one version of each remains. **Josiah: install from the lockfile on a clean tree before the next build** — the duplicate only ever existed on a build machine last time.
 - **Sign-in package was unpinned.** `@neondatabase/auth` was set to `latest` in the mobile list, so two machines installing a week apart could get different versions of a beta auth SDK. Pinned to `0.3.0-beta` in both lists 2026-08-06 (matching what was already installed and locked). Nothing to do unless you want a newer one.

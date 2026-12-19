@@ -37,9 +37,14 @@ reach nobody — though database changes are unaffected and go live immediately.
 
 ## The shapes worth knowing
 
-- **Group type means size** — `apps/server/src/lib/group-types.ts` is the single
-  ladder: one-on-one 2, small 5, medium 10, large 30, church unbounded. Groups
-  are promoted up it as they grow and never demoted. Mirrored in
+- **The app is free; Pro is "coming soon"** (2026-12-19). Only Commute Mode and
+  create-your-own-devotional are Pro. Any stored `membership_tier` other than
+  `free` counts as Pro (`hasPro` in `apps/server/src/lib/tiers.ts`, mirrored in
+  `apps/mobile/src/lib/tiers.ts`). Don't add caps back without asking Juan.
+- **Two kinds of group** — One-on-One (2 people, discipleship tools) and Group
+  (stored as `small-group`, any size). Pacing, per-person progress and nudging
+  key off headcount: over 10 runs on the clock. Partner pings stop at 5. Rules
+  in `apps/server/src/lib/group-types.ts`, mirrored in
   `apps/mobile/src/lib/groupTypes.ts`; keep the two in sync.
 - **`admin_only` on a plan** hides it from everyone but the team, so plans can be
   drafted in production. Flipping it off releases the plan with no deploy.
@@ -49,7 +54,7 @@ reach nobody — though database changes are unaffected and go live immediately.
 
 ## Commands
 
-    cd apps/server && npm test          # tsc + node --test (27 tests)
+    cd apps/server && npm test          # tsc + node --test (20 tests)
     cd apps/mobile && npx tsc --noEmit  # app typecheck
 
-Run both before committing. There is no CI.
+Run both before committing. GitHub Actions runs the same two on every push.

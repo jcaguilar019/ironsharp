@@ -57,49 +57,6 @@ export default function HomeScreen() {
           <StreakFlame streak={streak} size={32} />
         </View>
 
-        {/* Community */}
-        <View className="mb-6">
-          <Pressable
-            onPress={() => router.push("/(tabs)/community")}
-            className="gap-3 rounded-2xl border border-border bg-card p-5"
-          >
-            <View className="flex-row items-center justify-between">
-              <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
-                <Globe size={18} color={primary} />
-              </View>
-              {todayDevo && !communityResponded ? (
-                <Text style={{ color: primary }} className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-sans-semibold uppercase tracking-wide">
-                  New
-                </Text>
-              ) : communityResponded ? (
-                <CheckCircle2 size={16} color={primary} />
-              ) : null}
-            </View>
-            <View>
-              <Text className="font-sans-semibold text-base text-foreground">IronSharp Community</Text>
-              {todayDevo ? (
-                <>
-                  <Text numberOfLines={1} style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted, marginTop: 2 }}>
-                    {todayDevo.passageReference}
-                  </Text>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
-                    <View className="rounded-full bg-primary/10 px-[7px] py-0.5">
-                      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 12, color: primary }}>{communityCount}</Text>
-                    </View>
-                    <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted }}>
-                      {communityCount === 1 ? "response" : "responses"}
-                    </Text>
-                  </View>
-                </>
-              ) : (
-                <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted, marginTop: 2 }}>
-                  Check back soon
-                </Text>
-              )}
-            </View>
-          </Pressable>
-        </View>
-
         {/* My Time with God — main highlight */}
         <Pressable
           onPress={() =>
@@ -127,7 +84,7 @@ export default function HomeScreen() {
                 : "Start a plan to begin"}
           </Text>
           <Text className="mb-2 font-serif text-2xl font-bold text-foreground">
-            {active?.chapter ?? groupReading?.plan?.chapter ?? groupReading?.plan?.title ?? "Choose a Plan"}
+            {active?.chapter ?? groupReading?.plan?.chapter ?? groupReading?.plan?.title ?? "Choose a plan"}
           </Text>
           <Text className="mb-3 font-serif-italic text-base leading-relaxed text-muted-foreground">
             {active?.theme ??
@@ -139,7 +96,7 @@ export default function HomeScreen() {
             {!active && !groupReading ? (
               <>
                 <BookOpen size={18} color={primary} />
-                <Text className="font-sans-medium text-base text-primary">Choose a Plan →</Text>
+                <Text className="font-sans-medium text-base text-primary">Choose a plan →</Text>
               </>
             ) : cardDone ? (
               <>
@@ -217,6 +174,51 @@ export default function HomeScreen() {
           );
         })}
         {secondaryGroups.length > 0 ? <View className="mb-3" /> : null}
+
+        {/* Community sits below your own reading: today's devotional is the
+            first thing you came for, and the church conversation follows it. */}
+        <View className="mb-6">
+          <Pressable
+            onPress={() => router.push("/(tabs)/community")}
+            className="gap-3 rounded-2xl border border-border bg-card p-5"
+          >
+            <View className="flex-row items-center justify-between">
+              <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
+                <Globe size={18} color={primary} />
+              </View>
+              {todayDevo && !communityResponded ? (
+                <Text style={{ color: primary }} className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-sans-semibold uppercase tracking-wide">
+                  New
+                </Text>
+              ) : communityResponded ? (
+                <CheckCircle2 size={16} color={primary} />
+              ) : null}
+            </View>
+            <View>
+              <Text className="font-sans-semibold text-base text-foreground">IronSharp Community</Text>
+              {todayDevo ? (
+                <>
+                  <Text numberOfLines={1} style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted, marginTop: 2 }}>
+                    {todayDevo.passageReference}
+                  </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
+                    <View className="rounded-full bg-primary/10 px-[7px] py-0.5">
+                      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 12, color: primary }}>{communityCount}</Text>
+                    </View>
+                    <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted }}>
+                      {communityCount === 1 ? "response" : "responses"}
+                    </Text>
+                  </View>
+                </>
+              ) : (
+                <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted, marginTop: 2 }}>
+                  Check back soon
+                </Text>
+              )}
+            </View>
+          </Pressable>
+        </View>
+
 
         {/* Daily quote */}
         <View style={{ borderRadius: 12 }} className="bg-card-deep p-5">
