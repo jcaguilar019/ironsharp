@@ -5,7 +5,6 @@ import { Screen } from "@/components/Screen";
 import { Header } from "@/components/Header";
 import { useThemeColor } from "@/components/useThemeColor";
 import { withAlpha } from "@/theme/themes";
-import { groupTypeConfig } from "@/lib/groupTypes";
 import { usePlan, useDays, useGroups, useProgress, usePlanSubmissions } from "@/lib/queries";
 
 /**
@@ -41,9 +40,7 @@ export default function PlanDayList() {
   const liveDay = groupId ? (activeGroup?.currentDay ?? 1) : (progressRow?.currentDay ?? 1);
   const totalDays = planQ.data?.totalDays ?? 0;
 
-  const accent = activeGroup
-    ? groupTypeConfig(activeGroup.groupType).color
-    : primary;
+  const accent = primary;
 
   const doneDays = new Set((submissionsQ.data ?? []).map((s) => s.dayNumber));
   const chapterByDay = new Map((daysQ.data ?? []).map((d) => [d.dayNumber, d.chapter]));

@@ -47,7 +47,6 @@ function parseFocusVerses(ref: string): string | null {
   return match ? match[1].trim() : null;
 }
 import { isPro } from "@/lib/tiers";
-import { ConfirmModal } from "@/components/ConfirmModal";
 import { useProgress, useGroupDayResponses, useGroups, useDiscipleships, useCustomQuestion, useProfile, usePlanSubmissions, useDays } from "@/lib/queries";
 import { isCalendarPaced } from "@/lib/groupTypes";
 import { getDailyVerse } from "@/lib/doneVerse";
@@ -973,7 +972,6 @@ export default function DevotionalReader() {
   // Only the group's creator/leader can end a shared plan for everyone.
   const profile = useProfile();
   const pro = isPro(profile.data);
-  const [showProNote, setShowProNote] = useState(false);
   const isGroupLeader =
     !!activeGroup &&
     activeGroup.members.some((m) => m.userId === profile.data?.userId && m.memberRole === "leader");
@@ -1150,13 +1148,8 @@ export default function DevotionalReader() {
   const isLastDay = totalDays > 0 && currentDay >= totalDays;
 
   // Commute Mode reads the day aloud in the cloud voice and takes spoken
-  // answers. It's Pro (a paid voice per reading), and Pro isn't for sale yet,
-  // so a free member is told it's coming rather than shown a dead end.
+  // answers. It's Pro (a paid voice per reading); only Pro members see the button.
   const openCommuteMode = () => {
-    if (!pro) {
-      setShowProNote(true);
-      return;
-    }
     // Carry the day across, or guided mode silently jumps back to the live day
     // and advances the plan off a catch-up read.
     const q = [groupId ? `groupId=${groupId}` : "", isBackfill ? `day=${currentDay}` : ""].filter(Boolean).join("&");
@@ -1445,7 +1438,10 @@ export default function DevotionalReader() {
             >
               <BookMarked size={15} color={muted} />
             </Pressable>
-            {day ? (
+            {/* Pro only. Free members don't see a button for something they
+                can't use yet: app review treats "coming soon" buttons as
+                unfinished features. */}
+            {day && pro ? (
               <Pressable
                 onPress={openCommuteMode}
                 accessibilityRole="button"
@@ -1460,18 +1456,6 @@ export default function DevotionalReader() {
         }
       />
 
-
-      <ConfirmModal
-        visible={showProNote}
-        title="Commute Mode is coming with Pro"
-        message="Listen to the day's reading and answer out loud, hands-free. Pro isn't available yet. Everything else in IronSharp is free."
-        confirmLabel="About Pro"
-        onConfirm={() => {
-          setShowProNote(false);
-          router.push("/settings/membership");
-        }}
-        onCancel={() => setShowProNote(false)}
-      />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}

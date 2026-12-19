@@ -34,7 +34,6 @@ import { DiscipleChip } from "@/components/DiscipleChip";
 import { useToast } from "@/components/Toast";
 import { Avatar } from "@/components/Avatar";
 import { useGroups, useDiscipleships, useActiveDevotional } from "@/lib/queries";
-import { groupTypeConfig } from "@/lib/groupTypes";
 import {
   ApiClient,
   ApiError,
@@ -473,7 +472,6 @@ export default function GroupsScreen() {
             <>
           <View style={{ gap: 8 }}>
             {groupList.map((group) => {
-            const config = groupTypeConfig(group.groupType);
             const doneCount = group.members.filter((m) => m.doneToday).length;
 
             return (
@@ -495,8 +493,6 @@ export default function GroupsScreen() {
                   accessibilityLabel={`Open ${group.name}`}
                   className="flex-row items-center gap-3 px-3 py-5 active:bg-muted/20"
                 >
-                  {/* Type indicator — thin bar in the group's type color */}
-                  <View style={{ width: 3, height: 40, borderRadius: 2, backgroundColor: config.color }} />
 
                   <View className="flex-1">
                     <Text className="font-serif text-lg font-bold text-foreground">

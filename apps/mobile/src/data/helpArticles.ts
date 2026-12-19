@@ -6,9 +6,6 @@ export interface HelpArticle {
 export interface HelpSection {
   id: string;
   title: string;
-  icon: string;
-  accent: string; // hex
-  accentPale: string; // hex with alpha
   articles: HelpArticle[];
 }
 
@@ -16,9 +13,6 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: "getting-started",
     title: "Getting Started",
-    icon: "✦",
-    accent: "#89B4C9",
-    accentPale: "#89B4C922",
     articles: [
       {
         q: "What is IronSharp?",
@@ -49,9 +43,6 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: "devotionals",
     title: "Your Devotionals",
-    icon: "📖",
-    accent: "#5C4A3A",
-    accentPale: "#5C4A3A22",
     articles: [
       {
         q: "What's inside a daily devotional?",
@@ -90,9 +81,6 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: "plans",
     title: "Devotional Plans",
-    icon: "🗓",
-    accent: "#B8A86A",
-    accentPale: "#B8A86A22",
     articles: [
       {
         q: "What's a devotional plan?",
@@ -123,9 +111,6 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: "groups",
     title: "Groups",
-    icon: "👥",
-    accent: "#A89070",
-    accentPale: "#A8907022",
     articles: [
       {
         q: "What is a group?",
@@ -164,9 +149,6 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: "account",
     title: "Account & Settings",
-    icon: "⚙️",
-    accent: "#5C8FA8",
-    accentPale: "#5C8FA822",
     articles: [
       {
         q: "How do I update my name or profile?",
@@ -189,9 +171,6 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: "membership",
     title: "Free & Pro",
-    icon: "✧",
-    accent: "#C49A78",
-    accentPale: "#C49A7822",
     articles: [
       {
         q: "Is IronSharp really free?",
@@ -206,9 +185,6 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: "troubleshooting",
     title: "Troubleshooting",
-    icon: "🔧",
-    accent: "#7A6248",
-    accentPale: "#7A624822",
     articles: [
       {
         q: "The app won't load. What do I do?",

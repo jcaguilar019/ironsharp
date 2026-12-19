@@ -4,7 +4,7 @@ import { Screen } from "@/components/Screen";
 import { Header } from "@/components/Header";
 import { useProfile } from "@/lib/queries";
 import { useThemeColor } from "@/components/useThemeColor";
-import { FREE_FEATURES, PRO_ACCENT, PRO_FEATURES, isPro } from "@/lib/tiers";
+import { FREE_FEATURES, PRO_FEATURES, isPro } from "@/lib/tiers";
 
 /**
  * Membership: IronSharp is free, and Pro is on the way. A tester who already
@@ -34,7 +34,7 @@ export default function MembershipScreen() {
           name="Pro"
           note={pro ? "Thanks for testing Pro" : "Coming soon"}
           features={PRO_FEATURES}
-          accent={PRO_ACCENT}
+          accent={primary}
           current={pro}
           soon={!pro}
           includesFree

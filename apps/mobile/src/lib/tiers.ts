@@ -40,5 +40,3 @@ export const PRO_FEATURES = [
   "Commute Mode: listen and answer out loud, hands-free",
   "Create your own devotional",
 ];
-
-export const PRO_ACCENT = "#C49A78";

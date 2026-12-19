@@ -88,7 +88,7 @@ export default function NewPlanFlow() {
     createdGroup ??
     existingGroup;
   const accent = activeGroup
-    ? groupTypeConfig(activeGroup.groupType).color
+    ? primary
     : primary;
 
   const initialStep: Step = params.step === "invite" ? "invite" : params.groupId ? "plan" : "group";
@@ -227,18 +227,18 @@ export default function NewPlanFlow() {
                     accessibilityState={{ selected }}
                     style={{
                       borderWidth: 1.5,
-                      borderColor: selected ? val.color : border,
+                      borderColor: selected ? primary : border,
                       borderRadius: 12,
                       padding: 14,
                       flexDirection: "row",
                       alignItems: "center",
                       gap: 12,
-                      backgroundColor: selected ? withAlpha(val.color, 0.1) : "transparent",
+                      backgroundColor: selected ? withAlpha(primary, 0.1) : "transparent",
                     }}
                   >
-                    <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: val.color }} />
+                    <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: primary }} />
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: selected ? val.color : fg, fontFamily: "DMSans_700Bold", fontSize: 15 }}>
+                      <Text style={{ color: selected ? primary : fg, fontFamily: "DMSans_700Bold", fontSize: 15 }}>
                         {val.label}
                       </Text>
                       <Text style={{ color: muted, fontFamily: "DMSans_400Regular", fontSize: 12, marginTop: 1 }}>

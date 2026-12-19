@@ -12,13 +12,12 @@ export type GroupTypeConfig = {
   label: string;
   /** Shown under the label in the picker. */
   sublabel: string;
-  color: string;
 };
 
-const GROUP: GroupTypeConfig = { label: "Group", sublabel: "Any size · read together", color: "#C49A78" };
+const GROUP: GroupTypeConfig = { label: "Group", sublabel: "Any size · read together" };
 
 export const GROUP_TYPE_CONFIG: Record<string, GroupTypeConfig> = {
-  "one-on-one": { label: "One-on-One", sublabel: "Just the two of you · discipleship tools", color: "#89B4C9" },
+  "one-on-one": { label: "One-on-One", sublabel: "Just the two of you · discipleship tools" },
   "small-group": GROUP,
   "medium-group": GROUP,
   "large-group": GROUP,

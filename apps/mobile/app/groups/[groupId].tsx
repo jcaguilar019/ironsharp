@@ -513,6 +513,8 @@ export default function GroupPage() {
   }
 
   const config = groupTypeConfig(group.groupType);
+  // One accent across the app: the theme's. Groups used to carry their own colors.
+  const accent = primary;
   const doneCount = group.members.filter((m) => m.doneToday).length;
   const isCreator = group.createdBy === profile.data?.userId;
   const rel = (discipleships.data ?? []).find((r) => r.groupId === group.id);
@@ -650,7 +652,7 @@ export default function GroupPage() {
 
               {iAmDone ? (
                 <>
-                  <FinishedToday accent={config.color} />
+                  <FinishedToday accent={accent} />
                   {/* Finished, so the way in is no longer "do today's reading".
                       Both are equal width — neither is the obvious next move,
                       because there isn't one. "Back to Plans" is deliberately
@@ -666,13 +668,13 @@ export default function GroupPage() {
                       }
                       accessibilityRole="button"
                       accessibilityLabel="Re-read today's passage"
-                      style={{ flex: 1, borderWidth: 1, borderColor: config.color, borderRadius: 8, backgroundColor: withAlpha(config.color, 0.12) }}
+                      style={{ flex: 1, borderWidth: 1, borderColor: accent, borderRadius: 8, backgroundColor: withAlpha(accent, 0.12) }}
                       className="flex-row items-center justify-center gap-2 px-3 py-3"
                     >
-                      <BookOpen size={16} color={config.color} />
+                      <BookOpen size={16} color={accent} />
                       <Text
                         numberOfLines={1}
-                        style={{ color: config.color, fontFamily: "DMSans_500Medium", fontSize: 14 }}
+                        style={{ color: accent, fontFamily: "DMSans_500Medium", fontSize: 14 }}
                       >
                         Re-read
                       </Text>
@@ -709,11 +711,11 @@ export default function GroupPage() {
                   />
                   <Pressable
                     onPress={() => router.push(groupReadingHref(group) ?? "/plans")}
-                    style={{ borderWidth: 1, borderColor: config.color, borderRadius: 8, backgroundColor: withAlpha(config.color, 0.12) }}
+                    style={{ borderWidth: 1, borderColor: accent, borderRadius: 8, backgroundColor: withAlpha(accent, 0.12) }}
                     className="flex-row items-center justify-center gap-2 px-3 py-3"
                   >
-                    <BookOpen size={16} color={config.color} />
-                    <Text style={{ color: config.color, fontFamily: "DMSans_500Medium", fontSize: 14 }}>
+                    <BookOpen size={16} color={accent} />
+                    <Text style={{ color: accent, fontFamily: "DMSans_500Medium", fontSize: 14 }}>
                       Open Devotional
                     </Text>
                   </Pressable>
@@ -727,11 +729,11 @@ export default function GroupPage() {
                 onPress={() =>
                   router.push(`/plans/new?groupId=${group.id}&groupName=${encodeURIComponent(group.name)}`)
                 }
-                style={{ borderWidth: 1, borderColor: config.color, borderRadius: 8, backgroundColor: withAlpha(config.color, 0.12) }}
+                style={{ borderWidth: 1, borderColor: accent, borderRadius: 8, backgroundColor: withAlpha(accent, 0.12) }}
                 className="flex-row items-center justify-center gap-2 px-3 py-3"
               >
-                <BookOpen size={16} color={config.color} />
-                <Text style={{ color: config.color, fontFamily: "DMSans_500Medium", fontSize: 14 }}>
+                <BookOpen size={16} color={accent} />
+                <Text style={{ color: accent, fontFamily: "DMSans_500Medium", fontSize: 14 }}>
                   Choose a plan
                 </Text>
               </Pressable>
@@ -744,8 +746,8 @@ export default function GroupPage() {
           <GroupProgress
             done={doneCount}
             total={group.members.length}
-            accent={config.color}
-            track={withAlpha(config.color, 0.15)}
+            accent={accent}
+            track={withAlpha(accent, 0.15)}
           />
         ) : null}
 
@@ -765,7 +767,7 @@ export default function GroupPage() {
           </View>
           <MemberGrid
             members={group.members}
-            accent={config.color}
+            accent={accent}
             muted={muted} bg={bg} border={border} fg={fg}
             groupId={group.id}
             myUserId={profile.data?.userId}
@@ -780,7 +782,7 @@ export default function GroupPage() {
             group={group}
             rel={rel}
             myUserId={profile.data?.userId}
-            accent={config.color}
+            accent={accent}
           />
         )}
 
@@ -820,7 +822,7 @@ export default function GroupPage() {
           <View style={{ marginBottom: 24 }}>
             <InviteCodeRow
               inviteCode={group.inviteCode}
-              accent={config.color}
+              accent={accent}
               muted={muted} border={border} card={card}
             />
           </View>
@@ -838,7 +840,7 @@ export default function GroupPage() {
                 <Avatar
                   name={member.displayName}
                   url={member.avatarUrl}
-                  accent={config.color}
+                  accent={accent}
                   size={32}
                 />
                 <Text className="flex-1 text-sm text-foreground">{member.displayName}</Text>
@@ -859,7 +861,7 @@ export default function GroupPage() {
           <MemberSearch
             groupId={group.id}
             existingUserIds={new Set(group.members.map((m) => m.userId))}
-            accent={config.color}
+            accent={accent}
             muted={muted} border={border} card={card} bg={bg} fg={fg}
             onAdded={() => qc.invalidateQueries({ queryKey: ["groups"] })}
           />

@@ -73,18 +73,11 @@ export default function HelpCenter() {
         ) : (
           filtered.map((section) => (
             <View key={section.id} className="mb-5">
-              <View
-                className="mb-2 flex-row items-center gap-2 rounded-lg px-3 py-2"
-                style={{ backgroundColor: section.accentPale }}
-              >
-                <Text className="text-lg">{section.icon}</Text>
-                <Text
-                  className="font-sans-semibold text-sm uppercase tracking-wider"
-                  style={{ color: section.accent }}
-                >
-                  {section.title}
-                </Text>
-              </View>
+              {/* Plain grouped-list label, like iOS Settings: the section's
+                  name carries it, no color or emoji needed. */}
+              <Text className="mb-2 px-1 text-xs font-sans-semibold uppercase tracking-wider text-muted-foreground">
+                {section.title}
+              </Text>
 
               <View className="overflow-hidden rounded-xl border border-border bg-card">
                 {section.articles.map((article, i) => {
