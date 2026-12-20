@@ -414,7 +414,7 @@ export default function GuidedDevotional() {
           <View className="grow items-center justify-center gap-5">
             <CheckCircle2 size={44} color={primary} />
             <Text className="text-center font-serif text-3xl font-bold text-foreground">
-              {finishedLastDay ? "Plan complete." : "Done. Come back tomorrow."}
+              {finishedLastDay ? "Plan complete." : groupId ? "Done. Come back tomorrow." : "Day done."}
             </Text>
             <View className="mt-2 w-full">
               <Button title="Close" onPress={close} />

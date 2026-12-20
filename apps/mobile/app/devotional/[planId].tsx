@@ -1203,7 +1203,9 @@ export default function DevotionalReader() {
       midnight.setDate(midnight.getDate() + 1);
       midnight.setHours(0, 0, 0, 0);
       const { default: AsyncStorage } = await import("@react-native-async-storage/async-storage");
-      await AsyncStorage.setItem(lockKey, String(midnight.getTime()));
+      // Only groups hold to one reading a day (everyone reads the same day
+      // together). On your own plan you can keep going as far as you like.
+      if (groupId) await AsyncStorage.setItem(lockKey, String(midnight.getTime()));
       await AsyncStorage.removeItem(draftKey);
       await qc.invalidateQueries({ queryKey: ["progress"] });
       await qc.invalidateQueries({ queryKey: ["progress", "active"] });
@@ -1277,12 +1279,14 @@ export default function DevotionalReader() {
         >
           {/* Heading */}
           <Text className="mb-1 text-center font-serif text-3xl font-bold text-foreground">
-            {wasLastDay ? "Plan complete." : "Done. Come back tomorrow."}
+            {wasLastDay ? "Plan complete." : groupId ? "Done. Come back tomorrow." : `Day ${completedDay} done.`}
           </Text>
           <Text className="mb-6 text-center text-sm text-muted-foreground">
             {wasLastDay
               ? `You finished all ${totalDays} days. Well done.`
-              : `Day ${completedDay} of ${totalDays} complete`}
+              : groupId
+                ? `Day ${completedDay} of ${totalDays} complete`
+                : `${totalDays - completedDay} ${totalDays - completedDay === 1 ? "day" : "days"} to go. Keep reading or come back later.`}
           </Text>
 
           {/* Verse card */}
@@ -1371,6 +1375,24 @@ export default function DevotionalReader() {
 
           {/* Buttons */}
           <View className="gap-3">
+            {!groupId && !wasLastDay && (
+              <Button
+                title={`Read Day ${completedDay + 1}`}
+                onPress={() => {
+                  // The plan already moved to the next day on submit; clear the
+                  // finished day's answers and open the next one in place.
+                  setResponse1("");
+                  setResponse2("");
+                  setResponse3("");
+                  setPrayer("");
+                  setPassageRead(false);
+                  setReread(false);
+                  setJustCompletedDay(null);
+                  setDone(false);
+                  if (requestedDay) router.setParams({ day: undefined });
+                }}
+              />
+            )}
             {showNextPlan && (
               <Button
                 title={groupId ? "Choose your group's next plan" : "Start a new plan"}
@@ -1385,7 +1407,7 @@ export default function DevotionalReader() {
             )}
             <Button
               title="Back to Plans"
-              variant={showNextPlan ? "outline" : "primary"}
+              variant={showNextPlan || (!groupId && !wasLastDay) ? "outline" : "primary"}
               onPress={() => router.replace("/(tabs)/groups")}
             />
             <Button

@@ -338,8 +338,7 @@ export default function GroupsScreen() {
                 accessibilityLabel={`Continue ${activeDevo.planTitle}`}
                 left={<RowIcon icon={Sun} />}
                 title={activeDevo.planTitle}
-                subtitle={`Day ${activeDevo.currentDay} of ${activeDevo.totalDays}${activeDevo.doneToday ? " · Done for today" : ""}`}
-                right={activeDevo.doneToday ? <CheckCircle2 size={18} color={primary} /> : undefined}
+                subtitle={`Day ${activeDevo.currentDay} of ${activeDevo.totalDays}${activeDevo.doneToday ? " · Read today" : ""}`}
               />
             ) : null}
             <ListRow

@@ -37,7 +37,10 @@ export default function HomeScreen() {
   const secondaryGroups = groupReadings.filter((g) => g.id !== groupReading?.id);
   const myId = profile.data?.userId;
   const groupDone = !!groupReading?.members.find((m) => m.userId === myId)?.doneToday;
-  const cardDone = active ? doneToday : groupDone;
+  // Only groups stop at one reading a day. Your own plan always offers the
+  // next day, with a quiet note when you've already read today.
+  const cardDone = active ? false : groupDone;
+  const readTodayPersonal = !!active && doneToday;
   const primary = useThemeColor("primary");
   const primaryFg = useThemeColor("primary-foreground");
 
@@ -75,12 +78,18 @@ export default function HomeScreen() {
           <Text className="mb-2 font-serif text-3xl font-bold leading-tight text-foreground">
             {active?.chapter ?? groupReading?.plan?.chapter ?? groupReading?.plan?.title ?? "Choose a plan"}
           </Text>
-          <Text className="mb-6 font-serif-italic text-base leading-relaxed text-muted-foreground">
+          <Text className={`${readTodayPersonal ? "mb-3" : "mb-6"} font-serif-italic text-base leading-relaxed text-muted-foreground`}>
             {active?.theme ??
               (groupReading
                 ? `Reading together · ${groupReading.members.filter((m) => m.doneToday).length} of ${groupReading.members.length} done today`
                 : "Pick a book from the library to start your first reading.")}
           </Text>
+          {readTodayPersonal ? (
+            <View className="mb-4 flex-row items-center gap-1.5">
+              <CheckCircle2 size={14} color={primary} />
+              <Text className="text-sm text-muted-foreground">You've read today. Keep going if you like.</Text>
+            </View>
+          ) : null}
           {hasReading && cardDone ? (
             <Pressable
               onPress={() => router.push(heroHref)}
@@ -94,7 +103,7 @@ export default function HomeScreen() {
             </Pressable>
           ) : (
             <Button
-              title={hasReading ? "Continue reading" : "Choose a plan"}
+              title={!hasReading ? "Choose a plan" : readTodayPersonal ? `Read Day ${active!.currentDay}` : "Continue reading"}
               leftIcon={<BookOpen size={18} color={primaryFg} />}
               onPress={() => router.push(heroHref)}
             />
