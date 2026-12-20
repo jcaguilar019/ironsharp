@@ -21,13 +21,14 @@ import {
   MoreVertical,
   Plus,
   Sun,
+  Users,
   X,
 } from "lucide-react-native";
+import { CountBadge, ListRow, ListSection, RowIcon } from "@/components/List";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ErrorState } from "@/components/ErrorState";
 import { useThemeColor } from "@/components/useThemeColor";
-import { withAlpha } from "@/theme/themes";
 import { Button } from "@/components/Button";
 import { BottomSheet } from "@/components/BottomSheet";
 import { DiscipleChip } from "@/components/DiscipleChip";
@@ -42,19 +43,6 @@ import {
 
 
 // ─── Section helpers (ported from the former Devotionals tab) ─────────────────
-
-function SectionLabel({ label }: { label: string }) {
-  return (
-    <Text className="mb-3 text-sm uppercase tracking-wider text-muted-foreground">
-      {label}
-    </Text>
-  );
-}
-
-function Divider() {
-  const border = useThemeColor("border");
-  return <View style={{ height: 1, backgroundColor: border, marginVertical: 24 }} />;
-}
 
 // ─── Shared sub-components ────────────────────────────────────────────────────
 
@@ -129,10 +117,6 @@ function DiscipleshipHub({
 }) {
   const qc = useQueryClient();
   const router = useRouter();
-  const muted = useThemeColor("muted-foreground");
-  const border = useThemeColor("border");
-  const card = useThemeColor("card");
-  const fg = useThemeColor("foreground");
   const [reviewRel, setReviewRel] = useState<DiscipleshipRelationship | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -194,79 +178,57 @@ function DiscipleshipHub({
 
   return (
     <View>
-      <SectionLabel label="Discipleship" />
       {live.length === 0 ? (
-        <View style={{ borderWidth: 1, borderColor: border, borderRadius: 12, backgroundColor: card, padding: 16 }}>
-          <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 14, color: muted, lineHeight: 21, marginBottom: 14 }}>
-            Walk with one person, one-on-one — see each other's responses, send a daily question, and
-            message privately. Start by creating a one-on-one group together.
-          </Text>
-          <Button title="Start a one-on-one" variant="outline" onPress={onStartOneOnOne} />
-        </View>
+        <ListSection
+          title="Discipleship"
+          footer="Walk with one person: see each other's responses, send a daily question, and message privately."
+        >
+          <ListRow left={<RowIcon icon={HeartHandshake} />} title="Start a one-on-one" tint onPress={onStartOneOnOne} />
+        </ListSection>
       ) : (
-        live.map((rel) => {
-          const isDiscipler = rel.role === "discipler";
-
-          // Pending: not yet a live relationship — review/accept or wait here.
-          if (rel.status === "pending") {
+        <ListSection title="Discipleship">
+          {live.map((rel) => {
+            const isDiscipler = rel.role === "discipler";
+            const avatar = <Avatar name={rel.counterpart.displayName} url={rel.counterpart.avatarUrl} accent={accent} />;
+            // Pending: not yet a live relationship. Review/accept, or wait.
+            if (rel.status === "pending") {
+              return (
+                <ListRow
+                  key={rel.id}
+                  left={avatar}
+                  title={rel.counterpart.displayName}
+                  subtitle={isDiscipler ? "Invite pending" : "Invited you to disciple"}
+                  right={
+                    isDiscipler ? (
+                      <Pressable
+                        onPress={() => handleCancelInvite(rel)}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel="Cancel invite"
+                        className="p-1.5"
+                      >
+                        <Text className="text-sm font-sans-medium text-muted-foreground">Cancel</Text>
+                      </Pressable>
+                    ) : (
+                      <DiscipleChip icon={HeartHandshake} label="Review" color={accent} onPress={() => setReviewRel(rel)} />
+                    )
+                  }
+                />
+              );
+            }
             return (
-              <View
+              <ListRow
                 key={rel.id}
-                style={{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderColor: border, borderRadius: 12, backgroundColor: card, padding: 12, marginBottom: 8 }}
-              >
-                <Avatar name={rel.counterpart.displayName} url={rel.counterpart.avatarUrl} accent={accent} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 15, color: fg }} numberOfLines={1}>
-                    {rel.counterpart.displayName}
-                  </Text>
-                  <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted }}>
-                    {isDiscipler ? "Invite pending" : "Invited you to disciple"}
-                  </Text>
-                </View>
-                {isDiscipler ? (
-                  <Pressable
-                    onPress={() => handleCancelInvite(rel)}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel="Cancel invite"
-                    style={{ paddingHorizontal: 6, paddingVertical: 6 }}
-                  >
-                    <Text style={{ fontFamily: "DMSans_500Medium", fontSize: 13, color: muted }}>Cancel</Text>
-                  </Pressable>
-                ) : (
-                  <DiscipleChip icon={HeartHandshake} label="Review" color={accent} onPress={() => setReviewRel(rel)} />
-                )}
-              </View>
+                onPress={() => router.push(`/discipleship/${rel.id}`)}
+                accessibilityLabel={`Open discipleship with ${rel.counterpart.displayName}`}
+                left={avatar}
+                title={rel.counterpart.displayName}
+                subtitle={isDiscipler ? "You're discipling them" : "Your discipler"}
+                right={rel.unreadCount > 0 ? <CountBadge count={rel.unreadCount} /> : undefined}
+              />
             );
-          }
-
-          // Active: the whole card opens the one relationship screen.
-          return (
-            <Pressable
-              key={rel.id}
-              onPress={() => router.push(`/discipleship/${rel.id}`)}
-              accessibilityRole="button"
-              accessibilityLabel={`Open discipleship with ${rel.counterpart.displayName}`}
-              style={{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderColor: border, borderRadius: 12, backgroundColor: card, padding: 12, marginBottom: 8 }}
-            >
-              <Avatar name={rel.counterpart.displayName} url={rel.counterpart.avatarUrl} accent={accent} />
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 15, color: fg }} numberOfLines={1}>
-                  {rel.counterpart.displayName}
-                </Text>
-                <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted }}>
-                  {isDiscipler ? "You're discipling them" : "Your discipler"}
-                </Text>
-              </View>
-              {rel.unreadCount > 0 ? (
-                <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: accent, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}>
-                  <Text style={{ color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 11 }}>{rel.unreadCount}</Text>
-                </View>
-              ) : null}
-              <ChevronRight size={18} color={muted} />
-            </Pressable>
-          );
-        })
+          })}
+        </ListSection>
       )}
 
       <PrivacyNoticeModal
@@ -346,7 +308,7 @@ export default function GroupsScreen() {
     <Screen edges={["top"]}>
         <ScrollView
           ref={scrollRef}
-          contentContainerClassName="mx-auto w-full max-w-lg px-6 py-8"
+          contentContainerClassName="mx-auto w-full max-w-lg px-5 pb-10 pt-6"
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={primary} />
@@ -368,76 +330,33 @@ export default function GroupsScreen() {
             }
           />
 
-          {/* ── My Plan (personal) — the tab is named Plans; personal plans live
-                 here too, and the library stays reachable while one is active. */}
-          <SectionLabel label="My Plan" />
-          {activeDevo ? (
-            <>
-              <Pressable
+          <ListSection title="My plan">
+            {activeDevo ? (
+              <ListRow
+                key="active"
                 onPress={() => router.push(`/devotional/${activeDevo.planId}`)}
-                accessibilityRole="button"
                 accessibilityLabel={`Continue ${activeDevo.planTitle}`}
-                style={{ borderWidth: 1, borderColor: border, borderRadius: 12, backgroundColor: card }}
-                className="px-4 py-4"
-              >
-                <View className="flex-row items-center gap-2">
-                  <Sun size={16} color={primary} />
-                  <Text className="flex-1 font-serif text-lg font-bold text-foreground" numberOfLines={2}>
-                    {activeDevo.planTitle}
-                  </Text>
-                </View>
-                <Text className="mt-1 text-sm text-muted-foreground">
-                  Day {activeDevo.currentDay} of {activeDevo.totalDays}
-                  {activeDevo.chapter ? ` · ${activeDevo.chapter}` : ""}
-                </Text>
-                <View className="mt-2 flex-row items-center gap-2">
-                  {activeDevo.doneToday ? (
-                    <>
-                      <CheckCircle2 size={16} color={primary} />
-                      <Text style={{ color: muted }} className="text-sm font-sans-medium">Done for today</Text>
-                    </>
-                  ) : (
-                    <>
-                      <BookOpen size={16} color={primary} />
-                      <Text style={{ color: primary }} className="text-sm font-sans-medium">Continue Reading →</Text>
-                    </>
-                  )}
-                </View>
-              </Pressable>
-              <Pressable
-                onPress={() => router.push("/plans")}
-                accessibilityRole="button"
-                className="mt-2 self-start py-1"
-              >
-                <Text style={{ color: primary }} className="text-sm font-semibold">Browse the plan library →</Text>
-              </Pressable>
-            </>
-          ) : (
-            <Pressable
+                left={<RowIcon icon={Sun} />}
+                title={activeDevo.planTitle}
+                subtitle={`Day ${activeDevo.currentDay} of ${activeDevo.totalDays}${activeDevo.doneToday ? " · Done for today" : ""}`}
+                right={activeDevo.doneToday ? <CheckCircle2 size={18} color={primary} /> : undefined}
+              />
+            ) : null}
+            <ListRow
+              key="library"
               onPress={() => router.push("/plans")}
-              accessibilityRole="button"
-              accessibilityLabel="Browse the plan library"
-              style={{ borderWidth: 1, borderColor: withAlpha(primary, 0.5), borderStyle: "dashed", borderRadius: 12 }}
-              className="items-center px-4 py-5"
-            >
-              <Text style={{ color: primary }} className="font-sans-semibold text-base">Start a personal plan</Text>
-              <Text className="mt-0.5 text-xs text-muted-foreground">Pick any book from the library</Text>
-            </Pressable>
-          )}
+              left={<RowIcon icon={BookOpen} />}
+              title={activeDevo ? "Browse the library" : "Start a personal plan"}
+              subtitle={activeDevo ? undefined : "Pick any book from the library"}
+              tint={!activeDevo}
+            />
+          </ListSection>
 
-          <Divider />
-
-          {/* ── Discipleship ───────────────────────────────────────────────────── */}
           <DiscipleshipHub
             relationships={discipleships.data ?? []}
             onStartOneOnOne={startOneOnOne}
             accent={primary}
           />
-
-          <Divider />
-
-          {/* ── Groups ─────────────────────────────────────────────────────────── */}
-          <SectionLabel label="Groups" />
 
           {groups.isLoading ? (
             <ActivityIndicator color={primary} />
@@ -446,91 +365,31 @@ export default function GroupsScreen() {
               message="We couldn't load your groups. Check your connection and try again."
               onRetry={() => groups.refetch()}
             />
-          ) : groupList.length === 0 ? (
-            <View className="items-center px-4 py-6">
-              <Text className="mb-1 font-serif text-xl font-bold text-foreground">No groups yet</Text>
-              <Text className="mb-6 text-center text-sm text-muted-foreground">
-                Walk through the Word with others — start a group or join one.
-              </Text>
-              <View className="flex-row gap-3">
-                <Pressable
-                  onPress={() => router.push("/plans/new")}
-                  className="h-11 items-center justify-center rounded-xl bg-primary px-6"
-                >
-                  <Text className="text-sm font-semibold text-primary-foreground">New group</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => setShowJoin(true)}
-                  style={{ borderWidth: 1, borderColor: border }}
-                  className="h-11 items-center justify-center rounded-xl px-6"
-                >
-                  <Text style={{ color: fg }} className="text-sm font-semibold">Join with code</Text>
-                </Pressable>
-              </View>
-            </View>
           ) : (
-            <>
-          <View style={{ gap: 8 }}>
-            {groupList.map((group) => {
-            const doneCount = group.members.filter((m) => m.doneToday).length;
-
-            return (
-              <View
-                key={group.id}
-                style={{
-                  borderRadius: 12,
-                  overflow: "hidden",
-                  borderWidth: 1,
-                  borderColor: border,
-                  backgroundColor: card,
-                }}
-              >
-                {/* The whole card is the door to the group's page, where the
-                    members, the reading, and the settings now live. */}
-                <Pressable
-                  onPress={() => router.push(`/groups/${group.id}`)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open ${group.name}`}
-                  className="flex-row items-center gap-3 px-3 py-5 active:bg-muted/20"
-                >
-
-                  <View className="flex-1">
-                    <Text className="font-serif text-lg font-bold text-foreground">
-                      {group.name}
-                    </Text>
-                    <Text className="mt-0.5 text-sm text-muted-foreground">
-                      {/* Type is conveyed by the bar's color; lead with progress instead */}
-                      {group.plan ? `Day ${group.currentDay} of ${group.plan.totalDays}` : "No plan yet"}
-                      {group.plan?.chapter ? ` · ${group.plan.chapter}` : ""}
-                      {` · ${doneCount}/${group.members.length} today`}
-                    </Text>
-                  </View>
-                  <ChevronRight size={20} color={muted} />
-                </Pressable>
-              </View>
-            );
-            })}
-          </View>
-
-          {/* Footer actions */}
-          <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 20 }}>
-            <Pressable
-              onPress={() => router.push("/plans/new")}
-              className="flex-row items-center gap-1.5 py-3"
+            <ListSection
+              title="Groups"
+              footer={groupList.length === 0 ? "Walk through the Word with others: start a group or join one with a code." : undefined}
             >
-              <Plus size={15} color={primary} />
-              <Text style={{ color: primary }} className="text-sm font-semibold">New group</Text>
-            </Pressable>
-            <Text style={{ color: border }}>·</Text>
-            <Pressable
-              onPress={() => setShowJoin(true)}
-              className="flex-row items-center gap-1.5 py-3"
-            >
-              <Link size={15} color={primary} />
-              <Text style={{ color: primary }} className="text-sm font-semibold">Join with code</Text>
-            </Pressable>
-          </View>
-            </>
+              {groupList.map((group) => {
+                const doneCount = group.members.filter((m) => m.doneToday).length;
+                return (
+                  <ListRow
+                    key={group.id}
+                    onPress={() => router.push(`/groups/${group.id}`)}
+                    accessibilityLabel={`Open ${group.name}`}
+                    left={<RowIcon icon={Users} />}
+                    title={group.name}
+                    subtitle={
+                      group.plan
+                        ? `Day ${group.currentDay} of ${group.plan.totalDays} · ${doneCount}/${group.members.length} today`
+                        : "No plan yet"
+                    }
+                  />
+                );
+              })}
+              <ListRow key="new" left={<RowIcon icon={Plus} />} title="New group" tint onPress={() => router.push("/plans/new")} right={null} />
+              <ListRow key="join" left={<RowIcon icon={Link} />} title="Join with code" tint onPress={() => setShowJoin(true)} right={null} />
+            </ListSection>
           )}
         </ScrollView>
 
