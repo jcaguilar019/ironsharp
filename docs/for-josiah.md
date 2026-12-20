@@ -2,6 +2,38 @@
 
 Things that can't ship over the air, or need Josiah's call. One line each.
 
+- **TESTFLIGHT FROM BRANCH `sdk-58` (2026-12-19, Juan's ask).** Everything Juan
+  tested today lives on `sdk-58` (pushed), not `main`. It is a native build, not
+  an OTA: Expo SDK 54 → 58 (React Native 0.81 → 0.88, React 19.3, expo-router 58,
+  reanimated 4.7, gesture-handler 3.3, NativeWind 4.2.7 with
+  react-native-css-interop pinned at the root). The App Store's Expo Go only runs
+  SDK 58 now, which is what forced it.
+  - **What's in it:** Home and the Plans tab rebuilt on one shared grouped-list
+    component; Appearance cut to Automatic (follows the phone: Steel Grey light,
+    Charcoal dark) plus Steel Grey, Charcoal, Sage, Blush, with anyone on a
+    removed theme moved to Automatic; personal plans have no one-reading-a-day
+    limit (groups keep it); Commute Mode reads the actual passage, can no longer
+    hang on a failed listen turn, re-asks once on silence, and lets answers be
+    edited on the summary.
+  - **Fixed for RN 0.88:** `InteractionManager` is gone (new-group screen);
+    expo-router `Link` needed `cssInterop` or text links rendered invisible; three
+    copies of react-native were installed until a clean lockfile.
+  - **Known, type-only:** `tsc` reports ~650 errors, nearly all NativeWind's
+    `className` types not matching RN 0.88's, plus ref types. The app runs in
+    Expo Go 58; EAS doesn't run tsc, but CI on this branch fails until the types
+    are sorted. Don't merge to `main` until then.
+  - **Not verified on a real build:** speech recognition (expo-speech-recognition
+    3.1.3 against SDK 58), push notifications, audio, image picker. Run
+    `npx expo install --check` (it flags 2 packages) and `npx expo-doctor` first.
+  - **Server:** nothing new needed for this build, but the free-app server changes
+    from earlier on `main` (tiers, groups, TTS Pro check) still need Railway to
+    deploy. Ship the server before the app.
+  - **Content:** seven new New Testament plans (Hebrews through Jude, 34 days) are
+    in `seed-data.ts` marked `adminOnly`, **not loaded**. Juan is holding the
+    database write; don't run `db:seed` until he says.
+  - If the SDK jump is too risky right now, `main` can still go out as an OTA to
+    existing builds, without today's polish.
+
 - ~~Rewrite the 63 themed devotional days.~~ **Dropped 2026-08-24 — the six plans were deleted instead.** Juan's call: start fresh rather than rework drafts written before the July 30 rules. The library is books of the Bible only for now. Their writing is archived at `apps/server/archive/themed-plans-2026-08-24.json` (all 63 days, reflections and questions) if any of it is ever worth mining. The 33 reflections written in them were test entries — Juan's two accounts, Josiah, and one of Sarah's.
 
 - **New themed plans get a soft launch.** Plans now carry an `admin_only` flag: on means the team sees it in the library and can read it, nobody else knows it exists, and it can't be started personally or assigned to a group. Turn it off when a plan is ready and it appears for everyone — no deploy. Set it in the database; there's no UI for it yet. Nothing is flagged right now.
