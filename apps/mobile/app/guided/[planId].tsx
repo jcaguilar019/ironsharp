@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { X, Mic, Volume2, CheckCircle2, RotateCcw, Pause, Play, ChevronRight, Lock } from "lucide-react-native";
@@ -14,6 +14,7 @@ import { useGuidedSession, type GuidedStep, type GuidedAnswers } from "@/lib/use
 import { deferDailyNudgeToTomorrow } from "@/lib/notifications";
 import { useVoicePreference, voiceLabel } from "@/lib/voice";
 import { segmentText } from "@/lib/useTts";
+import { parsePassageRef, versesFor, versesForListening } from "@/lib/passage";
 import { VoicePicker } from "@/components/VoicePicker";
 import { withAlpha } from "@/theme/themes";
 
@@ -28,6 +29,14 @@ const VOICE_INSTRUCTIONS =
 // shows a bare Prayer & Praise box. Guided mode still has to say something to cue
 // the answer, so it asks in the same neutral terms as that box's placeholder.
 const PRAYER_CUE = "Prayer and praise. Take a moment to pray.";
+
+/** "Romans 8:1–17" read aloud as "Romans 8, verses 1 to 17". */
+function spokenReference(ref: string): string {
+  return ref
+    .replace(/[–—]/g, "-")
+    .replace(/(\d+):(\d+)-(\d+)/, "$1, verses $2 to $3")
+    .replace(/(\d+):(\d+)$/, "$1, verse $2");
+}
 
 export default function GuidedDevotional() {
   const { planId: rawPlanId, groupId: groupIdParam, day: dayParam } = useLocalSearchParams<{
@@ -79,6 +88,17 @@ export default function GuidedDevotional() {
     enabled: !!planId,
   });
 
+  // The passage itself, so Commute Mode reads the Bible text and not just the
+  // day's title. KJV: the translation stored with the app. If it can't load,
+  // the session still runs with the rest of the day.
+  const passageRef = dayQ.data?.chapter ?? "";
+  const parsedRef = parsePassageRef(passageRef);
+  const scriptureQ = useQuery({
+    queryKey: ["bibleChapter", passageRef, "KJV"],
+    queryFn: () => ApiClient.getBibleChapter(parsedRef!.book, parsedRef!.chapter, "KJV"),
+    enabled: !!parsedRef,
+  });
+
   const totalDays = planQ.data?.totalDays ?? 0;
   const isLastDay = totalDays > 0 && currentDay >= totalDays;
 
@@ -86,16 +106,20 @@ export default function GuidedDevotional() {
     const day = dayQ.data;
     if (!day) return [];
     const s: GuidedStep[] = [];
-    const content = [day.chapter ? `Today's reading. ${day.chapter}.` : null, day.theme, day.reflection]
+    const verses = versesForListening(versesFor(day.chapter ?? "", scriptureQ.data?.chapter?.verses ?? []));
+    if (verses) {
+      s.push({ kind: "read", label: "Scripture", text: `${spokenReference(day.chapter)}. ${verses}` });
+    }
+    const reflection = [verses ? null : day.chapter ? `Today's reading. ${spokenReference(day.chapter)}.` : null, day.theme, day.reflection]
       .filter(Boolean)
       .join(" ");
-    if (content) s.push({ kind: "read", label: "Reading", text: content });
+    if (reflection) s.push({ kind: "read", label: "Reflection", text: reflection });
     if (day.reflectionQ1) s.push({ kind: "prompt", label: "Reflect", field: "response1", question: day.reflectionQ1 });
     if (day.reflectionQ2) s.push({ kind: "prompt", label: "Act", field: "response2", question: day.reflectionQ2 });
     if (q3) s.push({ kind: "prompt", label: "Daily Question", field: "response3", question: q3.questionText });
     s.push({ kind: "prompt", label: "Pray", field: "prayer", question: PRAYER_CUE });
     return s;
-  }, [dayQ.data, q3]);
+  }, [dayQ.data, q3, scriptureQ.data]);
 
   // Captured at submit time: after a last-day completion the plan clears and
   // the live isLastDay flips false, which would swap the done heading back to
@@ -208,6 +232,7 @@ export default function GuidedDevotional() {
   if (
     planQ.isLoading ||
     dayQ.isLoading ||
+    (!!parsedRef && scriptureQ.isLoading) ||
     progress.isLoading ||
     (!!groupId && (groups.isLoading || discipleships.isLoading)) ||
     customQuestionQ.isLoading
@@ -260,7 +285,7 @@ export default function GuidedDevotional() {
         </Pressable>
       </View>
 
-      <ScrollView className="flex-1" contentContainerClassName="mx-auto w-full max-w-lg grow px-6 pb-10" showsVerticalScrollIndicator={false}>
+      <ScrollView className="flex-1" contentContainerClassName="mx-auto w-full max-w-lg grow px-6 pb-10" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
         {/* READY — intro */}
         {session.phase === "ready" ? (
           <View className="grow items-center justify-center gap-5">
@@ -355,8 +380,12 @@ export default function GuidedDevotional() {
               <Text className="font-serif-italic text-lg leading-relaxed text-foreground">“{session.liveTranscript}”</Text>
             ) : null}
 
-            {session.sttError === "permission_denied" ? (
-              <Text className="text-sm text-destructive">Microphone/speech permission is needed to capture your response.</Text>
+            {session.micUnavailable ? (
+              <Text className="text-sm text-muted-foreground">
+                {session.sttError === "permission_denied"
+                  ? "IronSharp needs microphone and speech access to hear your answers. You can type them at the end, or turn access on in Settings."
+                  : "Listening isn't available here. I'll keep reading, and you can type your answers at the end."}
+              </Text>
             ) : null}
 
             {/* listening controls */}
@@ -382,14 +411,23 @@ export default function GuidedDevotional() {
         {session.phase === "summary" ? (
           <View className="grow gap-5 py-6">
             <Text className="font-serif text-3xl font-bold text-foreground">Your reflection</Text>
+            <Text className="-mt-3 text-sm text-muted-foreground">Here's what I heard. Tap any answer to change it.</Text>
             {steps
               .filter((s): s is Extract<GuidedStep, { kind: "prompt" }> => s.kind === "prompt")
               .map((s) => (
-                <View key={s.field} className="gap-1 rounded-xl border border-border bg-card p-4">
+                <View key={s.field} className="gap-2 rounded-2xl bg-card p-4">
                   <Text className="text-sm text-muted-foreground">{s.question}</Text>
-                  <Text style={{ color: fg }} className="font-serif-italic text-lg leading-relaxed">
-                    {session.answers[s.field]?.trim() ? `“${session.answers[s.field]}”` : "— (skipped)"}
-                  </Text>
+                  {/* Editable: fix a misheard word, or type an answer that
+                      couldn't be spoken. */}
+                  <TextInput
+                    value={session.answers[s.field] ?? ""}
+                    onChangeText={(t) => session.setAnswer(s.field, t)}
+                    placeholder="Tap to type an answer"
+                    placeholderTextColor={muted}
+                    multiline
+                    accessibilityLabel={s.question}
+                    style={{ color: fg, fontFamily: "PlayfairDisplay_400Regular_Italic", fontSize: 18, lineHeight: 26, minHeight: 26, padding: 0 }}
+                  />
                 </View>
               ))}
             {session.saveError ? (

@@ -37,6 +37,16 @@ export function useSpeechRecognition({ onFinal }: Options = {}) {
   const [error, setError] = useState<string | null>(null);
 
   const latest = useRef("");
+  // One listen turn delivers exactly one final, whether it ends normally or in
+  // an error ("no speech", interrupted). Without this an error left Commute
+  // Mode waiting on a turn that had already died.
+  const turnOpen = useRef(false);
+  const finishTurn = () => {
+    if (!turnOpen.current) return;
+    turnOpen.current = false;
+    setIsListening(false);
+    onFinalRef.current?.(latest.current.trim());
+  };
   const onFinalRef = useRef(onFinal);
   onFinalRef.current = onFinal;
 
@@ -48,12 +58,13 @@ export function useSpeechRecognition({ onFinal }: Options = {}) {
 
   useSpeechEvent("end", () => {
     setIsListening(false);
-    onFinalRef.current?.(latest.current.trim());
+    finishTurn();
   });
 
   useSpeechEvent("error", (e) => {
-    setError(String(e.error));
-    setIsListening(false);
+    // "no-speech" just means silence: not worth showing, the turn ends empty.
+    if (e.error !== "no-speech") setError(String(e.error));
+    finishTurn();
   });
 
   const start = useCallback(async () => {
@@ -70,6 +81,7 @@ export function useSpeechRecognition({ onFinal }: Options = {}) {
       return false;
     }
     setIsListening(true);
+    turnOpen.current = true;
     speech.ExpoSpeechRecognitionModule.start({
       lang: "en-US",
       interimResults: true,
@@ -80,7 +92,8 @@ export function useSpeechRecognition({ onFinal }: Options = {}) {
 
   const stop = useCallback(() => {
     // Triggers the "end" event, which delivers the final transcript.
-    speech?.ExpoSpeechRecognitionModule.stop();
+    if (speech) speech.ExpoSpeechRecognitionModule.stop();
+    else finishTurn();
   }, []);
 
   return { transcript, isListening, error, start, stop };

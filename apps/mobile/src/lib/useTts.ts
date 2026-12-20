@@ -132,11 +132,20 @@ export function useTts() {
         opts.onDone?.();
       };
 
-      const speakOnDevice = () => {
+      // The phone's own voice, from segment `from` on. Used when the cloud
+      // voice can't start, or fails partway: the rest of the reading is still
+      // heard instead of skipped.
+      const speakOnDevice = (from = 0) => {
         if (stale()) return;
         usingCloudRef.current = false;
         setStatus("playing");
-        Speech.speak(segs.join(" "), { rate: 0.96, onDone: finish, onStopped: () => {}, onError: finish });
+        // Play through the silent switch, like the cloud voice does.
+        setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false, shouldPlayInBackground: true })
+          .catch(() => {})
+          .finally(() => {
+            if (stale()) return;
+            Speech.speak(segs.slice(from).join(" "), { rate: 0.96, onDone: finish, onStopped: () => {}, onError: finish });
+          });
       };
 
       // Generate (or hit cache for) a segment's audio id. warm() fires-and-forgets
@@ -217,7 +226,12 @@ export function useTts() {
                 player.replace({ uri: ttsStreamUrl(nextId), headers });
                 player.play();
               })
-              .catch(() => finish()); // a mid-reading failure just ends gracefully
+              .catch(() => {
+                // The cloud voice failed mid-reading: finish it on the device.
+                if (stale()) return;
+                teardown();
+                speakOnDevice(next);
+              });
           }
         });
 

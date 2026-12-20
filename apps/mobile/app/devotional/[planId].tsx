@@ -25,21 +25,8 @@ import { ErrorState } from "@/components/ErrorState";
 import { useThemeColor } from "@/components/useThemeColor";
 import { withAlpha } from "@/theme/themes";
 import { ApiClient, type StudyNoteEntry, type BibleChapter } from "@/lib/api";
+import { parsePassageRef } from "@/lib/passage";
 import { deferDailyNudgeToTomorrow } from "@/lib/notifications";
-
-const BOOK_ALIASES: Record<string, string> = {
-  Psalm: "Psalms",
-  "Song of Songs": "Song of Solomon",
-  "Song of Sol": "Song of Solomon",
-};
-
-function parsePassageRef(ref: string): { book: string; chapter: number } | null {
-  // Handles "Matthew 6", "Matthew 6:5–13", "1 John 1:8–10", "Psalm 46:10"
-  const match = ref.match(/^(.+?)\s+(\d+)(?:[:.]|$)/);
-  if (!match) return null;
-  const raw = match[1]!;
-  return { book: BOOK_ALIASES[raw] ?? raw, chapter: Number(match[2]) };
-}
 
 function parseFocusVerses(ref: string): string | null {
   // "Matthew 6:5–13" → "5–13"   "Psalm 46:10" → "10"   "Matthew 6" → null

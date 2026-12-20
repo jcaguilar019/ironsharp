@@ -22,6 +22,7 @@ export type GuidedAnswers = { response1?: string; response2?: string; response3?
 
 const PAUSE_MS = 1500; // a beat to process after a question, before we listen
 const CAPTURED_MS = 1300; // show what was heard before moving on
+const RETRY_CUE = "Sorry, I didn't catch that. Go ahead whenever you're ready.";
 
 /**
  * Drives the hands-free guided devotional: for each step it reads aloud (TTS),
@@ -45,6 +46,8 @@ export function useGuidedSession(
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingListenRef = useRef(false); // a listen turn deferred until the app is foregrounded
   const runStepRef = useRef<(i: number) => void>(() => {});
+  const listenRef = useRef<() => void>(() => {});
+  const retriedRef = useRef<Set<number>>(new Set()); // steps already re-asked once
 
   const tts = useTts();
 
@@ -59,6 +62,14 @@ export function useGuidedSession(
     (text: string) => {
       const i = stepRef.current;
       const step = steps[i];
+      // Heard nothing: ask once more before moving on, so a missed beat in the
+      // car doesn't silently skip the question.
+      if (step?.kind === "prompt" && !text && micWorksRef.current && !retriedRef.current.has(i)) {
+        retriedRef.current.add(i);
+        setPhase("reading");
+        tts.speak(RETRY_CUE, { ...voiceOpts, title: step.label, onDone: () => listenRef.current() });
+        return;
+      }
       if (step?.kind === "prompt" && text) {
         const next = { ...answersRef.current, [step.field]: text };
         answersRef.current = next;
@@ -68,10 +79,26 @@ export function useGuidedSession(
       clearTimer();
       timerRef.current = setTimeout(() => runStepRef.current(i + 1), CAPTURED_MS);
     },
-    [steps]
+    [steps, tts, voiceOpts]
   );
 
   const stt = useSpeechRecognition({ onFinal: handleFinal });
+  // False once listening has failed for good (no microphone permission, or no
+  // speech recognition, as in Expo Go). The session then reads the questions
+  // and moves on, and the answers can be typed on the summary screen.
+  const micWorksRef = useRef(true);
+  const [micUnavailable, setMicUnavailable] = useState(false);
+
+  // Start a listen turn; if it can't start, end it empty so the flow continues.
+  listenRef.current = () => {
+    setPhase("listening");
+    stt.start().then((ok) => {
+      if (ok) return;
+      micWorksRef.current = false;
+      setMicUnavailable(true);
+      handleFinal("");
+    });
+  };
 
   const runStep = useCallback(
     (i: number) => {
@@ -98,8 +125,7 @@ export function useGuidedSession(
               // answer needs the app foregrounded. If we're backgrounded, defer the
               // listen turn until the user returns (see the AppState effect below).
               if (AppState.currentState === "active") {
-                setPhase("listening");
-                stt.start();
+                listenRef.current();
               } else {
                 pendingListenRef.current = true;
                 setPhase("awaitingReturn");
@@ -120,8 +146,7 @@ export function useGuidedSession(
   resumeListenRef.current = () => {
     if (!pendingListenRef.current) return;
     pendingListenRef.current = false;
-    setPhase("listening");
-    stt.start();
+    listenRef.current();
   };
   useEffect(() => {
     const sub = AppState.addEventListener("change", (s) => {
@@ -131,6 +156,7 @@ export function useGuidedSession(
   }, []);
 
   const begin = useCallback(() => {
+    retriedRef.current = new Set();
     answersRef.current = {};
     setAnswers({});
     runStep(0);
@@ -142,11 +168,8 @@ export function useGuidedSession(
   // Re-listen to the current question.
   const redo = useCallback(() => {
     clearTimer();
-    if (steps[stepRef.current]?.kind === "prompt") {
-      setPhase("listening");
-      stt.start();
-    }
-  }, [steps, stt]);
+    if (steps[stepRef.current]?.kind === "prompt") listenRef.current();
+  }, [steps]);
 
   const exit = useCallback(() => {
     clearTimer();
@@ -154,6 +177,14 @@ export function useGuidedSession(
     tts.stop();
     stt.stop();
   }, [tts, stt]);
+
+  // Typed edits on the summary screen: fix a misheard word, or fill in an
+  // answer that couldn't be spoken.
+  const setAnswer = useCallback((field: keyof GuidedAnswers, text: string) => {
+    const next = { ...answersRef.current, [field]: text };
+    answersRef.current = next;
+    setAnswers(next);
+  }, []);
 
   const submit = useCallback(async () => {
     setSaveError(null);
@@ -176,6 +207,8 @@ export function useGuidedSession(
     liveTranscript: stt.transcript,
     isListening: stt.isListening,
     sttError: stt.error,
+    micUnavailable,
+    setAnswer,
     isUsingCloud: tts.isUsingCloud,
     ttsStatus: tts.status,
     ttsProgress: tts.progress,
