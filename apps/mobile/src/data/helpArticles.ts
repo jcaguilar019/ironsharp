@@ -36,7 +36,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         q: "How do I switch themes?",
-        a: "Go to Profile → Appearance. You can pick from Vesper, Parchment, Sage, Dusk, or Slate at any time.",
+        a: "Go to Profile → Appearance. Automatic follows your phone's light and dark mode, or pick Steel Grey, Charcoal, Sage or Blush to keep one look.",
       },
     ],
   },
