@@ -1,6 +1,7 @@
 import "../global.css";
 import { useEffect } from "react";
-import { Stack } from "expo-router";
+import { Link, Stack } from "expo-router";
+import { cssInterop } from "nativewind";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -47,6 +48,11 @@ if (RNErrorUtils?.setGlobalHandler) {
     } catch {}
   });
 }
+
+// expo-router's Link isn't a plain Text, so the styling tool doesn't style it
+// on its own: without this, text links ("Forgot password?") keep the default
+// black and vanish on dark themes.
+cssInterop(Link, { className: "style" });
 
 SplashScreen.preventAutoHideAsync();
 

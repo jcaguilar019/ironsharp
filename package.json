@@ -2,7 +2,7 @@
   "name": "ironsharp",
   "private": true,
   "version": "1.0.0",
-  "description": "IronSharp — a discipleship devotional app. React Native (Expo) client + Hono/Drizzle API server on Neon + Railway.",
+  "description": "IronSharp \u2014 a discipleship devotional app. React Native (Expo) client + Hono/Drizzle API server on Neon + Railway.",
   "workspaces": [
     "apps/*"
   ],
@@ -19,7 +19,9 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "expo": "58.1.4",
-    "react-native-svg": "15.16.0"
+    "react-native-svg": "15.16.0",
+    "react-native": "0.88.2",
+    "react-native-css-interop": "0.2.7"
   },
   "dependencies": {
     "@neondatabase/auth": "0.3.0-beta",

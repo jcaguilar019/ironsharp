@@ -1,6 +1,8 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { BookOpen, CheckCircle2, ChevronRight, Globe, Sun } from "lucide-react-native";
+import { BookOpen, CheckCircle2, ChevronRight, Globe, Users } from "lucide-react-native";
+import { Button } from "@/components/Button";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { PopIn } from "@/components/PopIn";
 import { Screen } from "@/components/Screen";
 import { StreakFlame } from "@/components/StreakFlame";
@@ -37,196 +39,158 @@ export default function HomeScreen() {
   const cardDone = active ? doneToday : groupDone;
   const primary = useThemeColor("primary");
   const muted = useThemeColor("muted-foreground");
+  const primaryFg = useThemeColor("primary-foreground");
 
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const dateLine = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   const firstName = (profile.data?.displayName ?? "Friend").split(" ")[0];
   const streak = profile.data?.streakCount ?? 0;
+
+  const heroHref = active
+    ? `/devotional/${active.planId}`
+    : groupReading
+      ? (groupReadingHref(groupReading) ?? "/plans")
+      : "/plans";
+  const hasReading = !!active || !!groupReading;
+
+  // Everything below the main card is one grouped list, like iOS Settings:
+  // rows separated by hairlines inside a single card instead of a stack of boxes.
+  type Row = { key: string; onPress: () => void; label: string; left: React.ReactNode; title: string; subtitle: string; right: React.ReactNode };
+  const rows: Row[] = [
+    ...activeDiscs.map((disc) => ({
+      key: `d-${disc.id}`,
+      onPress: () => router.push(`/discipleship/${disc.id}`),
+      label: `Open discipleship with ${disc.counterpart.displayName}`,
+      left: <Avatar name={disc.counterpart.displayName} url={disc.counterpart.avatarUrl} accent={primary} />,
+      title: disc.counterpart.displayName,
+      subtitle: disc.role === "discipler" ? "You're discipling them" : "Your discipler",
+      right:
+        disc.unreadCount > 0 ? (
+          <View className="h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1.5">
+            <Text className="font-sans-bold text-[11px] text-primary-foreground">{disc.unreadCount}</Text>
+          </View>
+        ) : (
+          <ChevronRight size={18} color={muted} />
+        ),
+    })),
+    ...secondaryGroups.map((g) => {
+      const done = !!g.members.find((m) => m.userId === myId)?.doneToday;
+      return {
+        key: `g-${g.id}`,
+        onPress: () => router.push(groupReadingHref(g) ?? "/plans"),
+        label: `Open ${g.name}'s reading`,
+        left: (
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+            <Users size={18} color={primary} />
+          </View>
+        ),
+        title: g.name,
+        subtitle: `Day ${g.currentDay} of ${g.plan!.totalDays} · ${g.members.filter((m) => m.doneToday).length}/${g.members.length} today`,
+        right: done ? <CheckCircle2 size={18} color={primary} /> : <ChevronRight size={18} color={muted} />,
+      };
+    }),
+    {
+      key: "community",
+      onPress: () => router.push("/(tabs)/community"),
+      label: "Open IronSharp Community",
+      left: (
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+          <Globe size={18} color={primary} />
+        </View>
+      ),
+      title: "IronSharp Community",
+      subtitle: todayDevo
+        ? `${todayDevo.passageReference} · ${communityCount} ${communityCount === 1 ? "response" : "responses"}`
+        : "Check back soon",
+      right:
+        todayDevo && !communityResponded ? (
+          <View className="rounded-full bg-primary/10 px-2 py-0.5">
+            <Text className="font-sans-semibold text-[11px] uppercase tracking-wide text-primary">New</Text>
+          </View>
+        ) : communityResponded ? (
+          <CheckCircle2 size={18} color={primary} />
+        ) : (
+          <ChevronRight size={18} color={muted} />
+        ),
+    },
+  ];
 
   return (
     <Screen edges={["top"]}>
       <ScrollView
-        contentContainerClassName="mx-auto w-full max-w-lg px-6 py-8"
+        contentContainerClassName="mx-auto w-full max-w-lg px-5 pb-10 pt-6"
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View className="mb-4 flex-row items-center justify-between">
-          <Text className="font-serif text-3xl font-bold text-foreground">
-            {greeting}, {firstName}
-          </Text>
-          <StreakFlame streak={streak} size={32} />
-        </View>
+        <ScreenHeader eyebrow={dateLine} title={`${greeting}, ${firstName}`} right={<StreakFlame streak={streak} size={32} />} />
 
-        {/* My Time with God — main highlight */}
-        <Pressable
-          onPress={() =>
-            router.push(
-              active
-                ? `/devotional/${active.planId}`
-                : groupReading
-                  ? (groupReadingHref(groupReading) ?? "/plans")
-                  : "/plans"
-            )
-          }
-          className="mb-6 w-full rounded-2xl border border-border bg-card p-7"
-        >
-          <View className="mb-3 flex-row items-center gap-2">
-            <Sun size={22} color={primary} />
-            <Text className="text-sm font-sans-semibold uppercase tracking-wider text-muted-foreground">
-              My Time with God
-            </Text>
-          </View>
-          <Text className="mb-1 text-sm text-muted-foreground">
-            {active
-              ? `${active.planTitle} · Day ${active.currentDay} of ${active.totalDays}`
-              : groupReading
-                ? `${groupReading.plan!.title} · Day ${groupReading.currentDay} of ${groupReading.plan!.totalDays} · ${groupReading.members.filter((m) => m.doneToday).length}/${groupReading.members.length} today`
-                : "Start a plan to begin"}
+        {/* Today's reading: the one thing Home is for. */}
+        <View className="mb-8 rounded-3xl bg-card p-6">
+          <Text className="mb-4 text-xs font-sans-semibold uppercase tracking-wider text-muted-foreground">
+            {hasReading
+              ? active
+                ? `Day ${active.currentDay} of ${active.totalDays} · ${active.planTitle}`
+                : `Day ${groupReading!.currentDay} of ${groupReading!.plan!.totalDays} · ${groupReading!.name}`
+              : "My time with God"}
           </Text>
-          <Text className="mb-2 font-serif text-2xl font-bold text-foreground">
+          <Text className="mb-2 font-serif text-3xl font-bold leading-tight text-foreground">
             {active?.chapter ?? groupReading?.plan?.chapter ?? groupReading?.plan?.title ?? "Choose a plan"}
           </Text>
-          <Text className="mb-3 font-serif-italic text-base leading-relaxed text-muted-foreground">
+          <Text className="mb-6 font-serif-italic text-base leading-relaxed text-muted-foreground">
             {active?.theme ??
               (groupReading
-                ? `Reading together with ${groupReading.name}.`
-                : "Head to Plans to pick your first devotional and start your journey.")}
+                ? `Reading together · ${groupReading.members.filter((m) => m.doneToday).length} of ${groupReading.members.length} done today`
+                : "Pick a book from the library to start your first reading.")}
           </Text>
-          <View className="flex-row items-center gap-2 pt-1">
-            {!active && !groupReading ? (
-              <>
-                <BookOpen size={18} color={primary} />
-                <Text className="font-sans-medium text-base text-primary">Choose a plan →</Text>
-              </>
-            ) : cardDone ? (
-              <>
-                <PopIn>
-                  <CheckCircle2 size={18} color={primary} />
-                </PopIn>
-                <Text className="font-sans-medium text-base text-muted-foreground">Done for today</Text>
-              </>
-            ) : (
-              <>
-                <BookOpen size={18} color={primary} />
-                <Text className="font-sans-medium text-base text-primary">Continue Reading →</Text>
-              </>
-            )}
-          </View>
-        </Pressable>
-
-        {/* Discipleship — every active relationship gets its own card, stacked right below the hero */}
-        {activeDiscs.map((disc) => (
-          <Pressable
-            key={disc.id}
-            onPress={() => router.push(`/discipleship/${disc.id}`)}
-            accessibilityRole="button"
-            accessibilityLabel={`Open discipleship with ${disc.counterpart.displayName}`}
-            className="mb-6 w-full flex-row items-center gap-3 rounded-2xl border border-border bg-card p-5"
-          >
-            <Avatar name={disc.counterpart.displayName} url={disc.counterpart.avatarUrl} accent={primary} />
-            <View className="flex-1">
-              <Text className="text-xs font-sans-semibold uppercase tracking-wider text-muted-foreground">Discipleship</Text>
-              <Text className="font-sans-semibold text-base text-foreground" numberOfLines={1}>
-                {disc.counterpart.displayName}
-              </Text>
-              <Text className="text-sm text-muted-foreground">
-                {disc.role === "discipler" ? "You're discipling them" : "Your discipler"}
-              </Text>
-            </View>
-            {disc.unreadCount > 0 ? (
-              <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: primary, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}>
-                <Text style={{ color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 11 }}>{disc.unreadCount}</Text>
-              </View>
-            ) : null}
-            <ChevronRight size={18} color={muted} />
-          </Pressable>
-        ))}
-
-        {/* Group readings not covered by the hero card */}
-        {secondaryGroups.map((g) => {
-          const done = !!g.members.find((m) => m.userId === myId)?.doneToday;
-          const accent = primary;
-          return (
+          {hasReading && cardDone ? (
             <Pressable
-              key={g.id}
-              onPress={() => router.push(groupReadingHref(g) ?? "/plans")}
+              onPress={() => router.push(heroHref)}
               accessibilityRole="button"
-              accessibilityLabel={`Open ${g.name}'s reading`}
-              className="mb-3 w-full flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4"
+              className="h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary/10 active:opacity-80"
             >
+              <PopIn>
+                <CheckCircle2 size={18} color={primary} />
+              </PopIn>
+              <Text className="font-sans-semibold text-base text-primary">Done for today</Text>
+            </Pressable>
+          ) : (
+            <Button
+              title={hasReading ? "Continue reading" : "Choose a plan"}
+              leftIcon={<BookOpen size={18} color={primaryFg} />}
+              onPress={() => router.push(heroHref)}
+            />
+          )}
+        </View>
+
+        <View className="overflow-hidden rounded-2xl bg-card">
+          {rows.map((r, i) => (
+            <Pressable
+              key={r.key}
+              onPress={r.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={r.label}
+              className="flex-row items-center gap-3 px-4 py-3.5 active:bg-card-deep"
+            >
+              {r.left}
               <View className="flex-1">
                 <Text className="font-sans-semibold text-base text-foreground" numberOfLines={1}>
-                  {g.name}
+                  {r.title}
                 </Text>
-                {/* Two lines so a long title can't push the day count off-screen */}
-                <Text className="text-sm text-muted-foreground" numberOfLines={2}>
-                  {g.plan!.title} · Day {g.currentDay} of {g.plan!.totalDays} ·{" "}
-                  {g.members.filter((m) => m.doneToday).length}/{g.members.length} today
+                <Text className="text-sm text-muted-foreground" numberOfLines={1}>
+                  {r.subtitle}
                 </Text>
               </View>
-              {/* Ghosted check that "lights up" on completion — no chevron, the whole row is the door */}
-              {done
-                ? <CheckCircle2 size={18} color={accent} />
-                : <CheckCircle2 size={18} color={muted} style={{ opacity: 0.5 }} />}
+              {r.right}
+              {i > 0 ? <View className="absolute left-[68px] right-0 top-0 h-px bg-border" /> : null}
             </Pressable>
-          );
-        })}
-        {secondaryGroups.length > 0 ? <View className="mb-3" /> : null}
-
-        {/* Community sits below your own reading: today's devotional is the
-            first thing you came for, and the church conversation follows it. */}
-        <View className="mb-6">
-          <Pressable
-            onPress={() => router.push("/(tabs)/community")}
-            className="gap-3 rounded-2xl border border-border bg-card p-5"
-          >
-            <View className="flex-row items-center justify-between">
-              <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
-                <Globe size={18} color={primary} />
-              </View>
-              {todayDevo && !communityResponded ? (
-                <Text style={{ color: primary }} className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-sans-semibold uppercase tracking-wide">
-                  New
-                </Text>
-              ) : communityResponded ? (
-                <CheckCircle2 size={16} color={primary} />
-              ) : null}
-            </View>
-            <View>
-              <Text className="font-sans-semibold text-base text-foreground">IronSharp Community</Text>
-              {todayDevo ? (
-                <>
-                  <Text numberOfLines={1} style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted, marginTop: 2 }}>
-                    {todayDevo.passageReference}
-                  </Text>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
-                    <View className="rounded-full bg-primary/10 px-[7px] py-0.5">
-                      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 12, color: primary }}>{communityCount}</Text>
-                    </View>
-                    <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted }}>
-                      {communityCount === 1 ? "response" : "responses"}
-                    </Text>
-                  </View>
-                </>
-              ) : (
-                <Text style={{ fontFamily: "DMSans_400Regular", fontSize: 12, color: muted, marginTop: 2 }}>
-                  Check back soon
-                </Text>
-              )}
-            </View>
-          </Pressable>
+          ))}
         </View>
 
-
-        {/* Daily quote */}
-        <View style={{ borderRadius: 12 }} className="bg-card-deep p-5">
-          <Text className="text-center font-serif-italic text-base text-muted-foreground">
-            {`"As iron sharpens iron, so one person sharpens another."`}
-          </Text>
-          <Text className="mt-1.5 text-center text-sm font-sans-medium text-muted-foreground">
-            Proverbs 27:17
-          </Text>
-        </View>
+        <Text className="mt-10 text-center font-serif-italic text-sm text-muted-foreground">
+          As iron sharpens iron, so one person sharpens another.
+        </Text>
+        <Text className="mt-1 text-center text-xs text-muted-foreground">Proverbs 27:17</Text>
       </ScrollView>
     </Screen>
   );

@@ -4,7 +4,6 @@ import {
   Alert,
   Image,
   ImageSourcePropType,
-  InteractionManager,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -110,8 +109,10 @@ export default function NewPlanFlow() {
   const nameRef = useRef<TextInput>(null);
   useEffect(() => {
     if (initialStep !== "group") return;
-    const task = InteractionManager.runAfterInteractions(() => nameRef.current?.focus());
-    return () => task.cancel();
+    // Wait for the screen's slide-in to finish before raising the keyboard.
+    // (React Native removed InteractionManager, which used to do this.)
+    const t = setTimeout(() => nameRef.current?.focus(), 350);
+    return () => clearTimeout(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const goBack = () => {
