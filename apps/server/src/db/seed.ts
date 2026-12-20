@@ -26,6 +26,8 @@ export type PlanSeed = {
   description: string;
   howToUse?: string | null;
   imageUrl?: string | null;
+  /** Load as a team-only draft (hidden from everyone but admins until released). */
+  adminOnly?: boolean;
   days: DaySeed[];
 };
 
@@ -60,6 +62,7 @@ async function seed() {
         imageUrl: plan.imageUrl ?? null,
         source: "curated",
         isPublic: true,
+        adminOnly: plan.adminOnly ?? false,
       })
       .returning({ id: devotionalPlans.id });
 
@@ -80,7 +83,7 @@ async function seed() {
       }))
     );
 
-    console.log(`   ✓ "${plan.title}" (${plan.days.length} days)`);
+    console.log(`   ✓ "${plan.title}" (${plan.days.length} days)${plan.adminOnly ? " [team only]" : ""}`);
   }
   console.log("✅ Seed complete.");
 }

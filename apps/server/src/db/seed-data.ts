@@ -2122,6 +2122,464 @@ export const PLANS: PlanSeed[] = [
     ]
   },
   {
+    "title": "The Book of Hebrews",
+    "adminOnly": true,
+    "subtitle": "A sermon built on one word: better.",
+    "category": "general",
+    "totalDays": 13,
+    "description": "Thirteen days through Hebrews, one chapter a day. The passage and two questions. No notes, no commentary, just you and the text.",
+    "howToUse": "Nobody knows who wrote Hebrews. The letter never names its author, and even the early church argued about it; Paul, Barnabas and Apollos have all been suggested, and the honest answer is still that we don't know. It was written to believers who knew the Old Testament deeply, very likely Jewish Christians, who had already suffered for their faith and were now worn down and tempted to drift back to what they'd known before. The writer calls it a word of exhortation, and it reads more like a sermon than a letter, with the greetings left until the very end. The whole argument runs on one word, better: Jesus is better than the angels, better than Moses, a better priest, with a better covenant and a better sacrifice. Every comparison is to something the first readers already loved and respected, which is why it lands so hard. Five times the teaching stops for a warning, and some of them are among the most sobering lines in the Bible. Chapter 11, the long list of people who lived by faith, is the best-known part, but it's the payoff of everything before it. Watch for the words let us, which keep showing up, because the writer keeps putting himself in the same boat as his readers.",
+    "imageUrl": null,
+    "days": [
+      {
+        "dayNumber": 1,
+        "chapter": "Hebrews 1:1–14",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Hebrews opens with no greeting and no name, straight onto God speaking: in many pieces and many ways through the prophets, and now by his Son, the exact imprint of who he is. If Jesus is what God sounds like when he speaks plainly, what does that change about the God you picture?",
+        "reflectionQ2": "The chapter ends with a psalm saying the heavens will wear out like old clothes and be rolled up and changed. But you are the same, it says to the Son, and your years will never end. What are you leaning on that is wearing out?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 2,
+        "chapter": "Hebrews 2:1–18",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "The first warning in Hebrews isn't about rebelling; it's about drifting, paying less attention until you end up somewhere you never chose to go. Where have you drifted without ever deciding to?",
+        "reflectionQ2": "Verse 11 says Jesus is not ashamed to call them brothers, and verse 18 says he can help those who are tempted because he suffered when he was tempted himself. What temptation do you assume he couldn't understand?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 3,
+        "chapter": "Hebrews 3:1–19",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "The writer quotes Psalm 95 about Israel in the wilderness: they saw what God did for forty years and still hardened their hearts. Seeing wasn't enough. What has God shown you that you still don't trust him with?",
+        "reflectionQ2": "Verse 13 says to encourage one another every day, as long as it is called today, so that none of you is hardened by sin's deceit. The cure it gives for a hardening heart is other people. Name one person you'll check on today, and do it before tonight.",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 4,
+        "chapter": "Hebrews 4:1–16",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 12 says God's word cuts all the way to the thoughts and intentions of the heart, and verse 13 says nothing is hidden from him. Then, with no break, comes a high priest who sympathizes with our weaknesses. What do you make of the one who sees everything being the one who sympathizes?",
+        "reflectionQ2": "Verse 16 says to come boldly to the throne of grace, and the reason it gives is that this is where you find mercy and help when you need it. What do you keep away from God until you've cleaned it up?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 5,
+        "chapter": "Hebrews 5:1–14",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 7 says that in the days of his flesh Jesus prayed with loud cries and tears to the one who could save him from death. This is the same Son from chapter 1, crying out loud. What does it do to your picture of Jesus that he prayed like that?",
+        "reflectionQ2": "Then the writer turns on his readers: by now you ought to be teachers, and you still need milk. Maturity, he says, comes to those whose senses are trained by constant practice. What have you known for years and never actually practiced?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 6,
+        "chapter": "Hebrews 6:1–20",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Right after one of the hardest warnings in the whole letter, verse 9 says, we are persuaded better things of you. The writer warns them hard and then tells them he's confident in them. Which of those two do you need to hear more right now?",
+        "reflectionQ2": "When God made his promise to Abraham there was no one greater to swear by, so he swore by himself. The writer says God did it so that we would have strong encouragement, a hope that works like an anchor. What promise of God are you holding loosely, as if he might back out?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 7,
+        "chapter": "Hebrews 7:1–28",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Melchizedek shows up in only three verses of Genesis and one line of a psalm, and the writer builds a whole chapter on him: a priest who doesn't depend on a family line and has no recorded end. Why would it matter to you that your priest can never die and be replaced?",
+        "reflectionQ2": "Verse 25 says Jesus is able to save completely those who come to God through him, because he always lives to intercede for them. He is praying for them now. What would change about today if you believed he was praying for you right now?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 8,
+        "chapter": "Hebrews 8:1–13",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Most of this chapter is Jeremiah's promise of a new covenant, one of the longest Old Testament passages quoted anywhere in the New Testament. God says, I will put my laws into their minds and write them on their hearts. Where are you still obeying God only from the outside?",
+        "reflectionQ2": "The promise ends with God saying, their sins and their iniquities I will remember no more. He chooses not to bring it back up. What sin do you keep bringing up that he has stopped mentioning?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 9,
+        "chapter": "Hebrews 9:1–28",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "The first ten verses walk through the tabernacle, and the point is the inner room: only the high priest went in, only once a year, and never without blood. A way to God existed, and almost no one could use it. What does it tell you about God that he made a way in at all?",
+        "reflectionQ2": "Verse 28 says Christ was offered once to bear the sins of many, and he will appear a second time, not to deal with sin, but to save those who are eagerly waiting for him. Do you actually look forward to him coming back, or does part of you dread it?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 10,
+        "chapter": "Hebrews 10:1–39",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 11 says every priest stands day after day offering the same sacrifices, which can never take away sins. Verse 12: but this one offered a single sacrifice for sins and sat down. Which does your relationship with God look more like, standing or sitting?",
+        "reflectionQ2": "Verse 24 says to consider how to stir one another up to love and good works, and the word means to think it over carefully, on purpose. Pick one person in your church and decide what you'll do this week to spur them on.",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 11,
+        "chapter": "Hebrews 11:1–40",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Halfway through the list of people who triumphed by faith, the chapter turns: others were tortured, sawn in two, wandered in sheepskins, and the world was not worthy of them. The same faith that shut the mouths of lions also got people killed. Is your trust in God, or in the outcome you're hoping he'll give?",
+        "reflectionQ2": "Verse 13 says they all died still waiting, calling themselves strangers and exiles on the earth. Verse 16 says that is exactly why God is not ashamed to be called their God. What would you have to stop needing from this life to live like that?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 12,
+        "chapter": "Hebrews 12:1–29",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 1 names two different things to throw off: every weight, and the sin that clings so closely. A weight isn't called a sin; it just slows you down. What are you carrying that isn't wrong, just heavy?",
+        "reflectionQ2": "Verses 5 to 11 say the Lord disciplines the one he loves, and that a child with no discipline at all is not really a son. In this chapter, hardship is a sign of belonging. What hard thing in your life have you read as God being against you?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 13,
+        "chapter": "Hebrews 13:1–25",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 5 says to keep your life free from the love of money and be content with what you have, and the reason it gives isn't that you have enough. It's that he has said, I will never leave you nor forsake you. What are you chasing more of because you're not sure he's enough?",
+        "reflectionQ2": "Verse 12 says Jesus suffered outside the city gate, and verse 13 says, let us go to him outside the camp and bear the disgrace he bore. Here we have no lasting city, verse 14 says. Where are you staying inside the camp because going to him would cost you your standing?",
+        "prayerPrompt": null
+      }
+    ]
+  },
+  {
+    "title": "The Book of James",
+    "adminOnly": true,
+    "subtitle": "Faith you can see.",
+    "category": "general",
+    "totalDays": 5,
+    "description": "Five days through James, one chapter a day. The passage and two questions. No notes, no commentary, just you and the text.",
+    "howToUse": "James was the brother of Jesus. During Jesus' ministry his own brothers did not believe in him, and Paul records that the risen Jesus appeared to James, who went on to lead the church in Jerusalem. Yet when he writes, he calls himself only a servant of God and of the Lord Jesus Christ. He writes to the twelve tribes scattered abroad, believers spread out far from home, and many think this is one of the earliest letters in the New Testament. It reads less like an argument and more like a string of sayings, packing dozens of commands into five short chapters. If you know the Sermon on the Mount you'll hear it everywhere here: blessed poor, hard words for the rich, a warning about oaths, a call to be doers and not just hearers. Chapter 2, on faith and works, is the part people argue about most, but James isn't setting works against grace; he's asking whether a faith that never does anything is alive. Watch how often he comes back to the tongue, to money, and to the poor. It's five days, and every one of them is meant to change something by the afternoon.",
+    "imageUrl": null,
+    "days": [
+      {
+        "dayNumber": 1,
+        "chapter": "James 1:1–27",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 5 says if any of you lacks wisdom, ask God, who gives to everyone generously and without finding fault. He doesn't hold the asking against you. What have you not asked God for because you felt you should already know?",
+        "reflectionQ2": "James says hearing the word without doing it is like looking at your face in a mirror and walking away having forgotten what you look like. What has the Bible shown you about yourself lately that you walked away from?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 2,
+        "chapter": "James 2:1–26",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "James pictures two visitors walking into church, one with a gold ring and fine clothes, one poor and shabby, and the rich one gets the good seat. He calls that judging with evil thoughts. Who do you instinctively give the better seat to?",
+        "reflectionQ2": "Verse 19 says even the demons believe there is one God, and they shudder. Believing the right things is not where James stops. What in your week shows that what you believe is alive?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 3,
+        "chapter": "James 3:1–18",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "James says with the same tongue we bless God and curse people who are made in God's likeness. The insult lands on someone who carries his image. Who have you talked about this week as if they didn't?",
+        "reflectionQ2": "The chapter ends by saying that a harvest of righteousness is sown in peace by those who make peace. Pick one conversation where you've been winning with sharp words, and go make peace in it today.",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 4,
+        "chapter": "James 4:1–17",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "James asks where the fights and quarrels among you come from, and answers: from the desires at war inside you. You want something and you don't have it. Think of your last real argument: what did you want that you weren't getting?",
+        "reflectionQ2": "James says you don't know what tomorrow will bring; your life is a mist that appears for a little while and then vanishes. Instead, he says, you ought to say, if the Lord wills. What plan are you treating like it's guaranteed?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 5,
+        "chapter": "James 5:1–20",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 17 says Elijah was a man with a nature just like ours, and he prayed and it didn't rain. James picks the most dramatic prophet he can find and insists he was ordinary. What do you not pray for because you think you're not the kind of person whose prayers do that?",
+        "reflectionQ2": "James says to confess your sins to one another and pray for one another, so that you may be healed. Not only to God, to one another. Who is one person you could be that honest with?",
+        "prayerPrompt": null
+      }
+    ]
+  },
+  {
+    "title": "The Books of 1st and 2nd Peter",
+    "adminOnly": true,
+    "subtitle": "A fisherman writing to exiles.",
+    "category": "general",
+    "totalDays": 8,
+    "description": "Eight days through 1 and 2 Peter, one chapter a day. The passage and two questions. No notes, no commentary, just you and the text.",
+    "howToUse": "Peter is the fisherman who walked with Jesus, swore he would never leave him, and then denied him three times on the night of his arrest. He writes these letters to believers scattered across five provinces of what is now Turkey, and he calls them exiles and strangers, people who don't fit where they live anymore. He sends the first letter from Babylon, which most readers take as a code name for Rome, the city where tradition says Peter was later executed under Nero. First Peter is about suffering: these Christians are being slandered and treated as outsiders, and Peter keeps tying what they go through to what Jesus went through. Second Peter comes near the end of his life; he says he knows he will soon put off his earthly tent, as the Lord Jesus showed him. It deals with false teachers and with people mocking the idea that Jesus is coming back at all, and Peter says plainly that this is the second letter he has written to them. Watch for the moments Peter speaks as an eyewitness, like being on the mountain when God spoke over Jesus. And listen in 1 Peter 5, when he tells the elders to feed the flock, for the man Jesus once asked three times, do you love me.",
+    "imageUrl": null,
+    "days": [
+      {
+        "dayNumber": 1,
+        "chapter": "1 Peter 1:1–25",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 12 says the prophets searched hard for what you now have, and angels long to look into it. You are holding something heaven leans in to see. When did the gospel last surprise you?",
+        "reflectionQ2": "Peter says you were bought back from your empty way of life, not with silver or gold, but with the precious blood of Christ, like a lamb without blemish. What do you measure your worth by, if not that price?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 2,
+        "chapter": "1 Peter 2:1–25",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 9 gives these scattered, slandered people titles once spoken over Israel: a chosen people, a royal priesthood, a holy nation, God's own possession. Peter is telling outsiders who they really are. Which of those is hardest for you to believe about yourself?",
+        "reflectionQ2": "When Jesus was insulted, Peter says, he didn't insult back; when he suffered, he made no threats, but kept entrusting himself to the one who judges justly. Who are you still waiting to get even with?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 3,
+        "chapter": "1 Peter 3:1–22",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 15 says to always be ready to explain the hope that is in you, and to do it with gentleness and respect. Peter assumes people will notice your hope and ask about it. If someone asked you this week why you're hopeful, what would you actually say?",
+        "reflectionQ2": "Verse 18 says Christ suffered once for sins, the righteous for the unrighteous, so that he might bring you to God. That last phrase is why he did it. Do you think of his death as mainly getting you out of trouble, or bringing you to God?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 4,
+        "chapter": "1 Peter 4:1–19",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 12 says don't be surprised at the fiery trial coming on you, as though something strange were happening to you. Peter treats suffering as part of following Jesus. When something hard happens, what is the first thing you assume about God?",
+        "reflectionQ2": "Peter says each of you has received a gift, and you're to use it to serve one another as stewards of God's grace. It's his, and it's meant to be spent on others. Name one thing you're good at, and use it for someone in your church this week.",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 5,
+        "chapter": "1 Peter 5:1–14",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Peter tells the elders to shepherd the flock of God willingly, not for money, and not lording it over them. This is the man Jesus once told, three times over, to feed his sheep. Who has God put in your care, even if you'd never call it shepherding?",
+        "reflectionQ2": "Verse 6 says to humble yourselves under God's mighty hand, and the very next words are: casting all your anxiety on him, because he cares for you. What are you still carrying as if he didn't?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 6,
+        "chapter": "2 Peter 1:1–21",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 3 says his divine power has already given you everything you need for life and godliness. Already, not someday. What are you waiting to receive before you start living like a Christian?",
+        "reflectionQ2": "Peter says they did not follow cleverly invented stories: he was with Jesus on the holy mountain and heard God's own voice from heaven. He stakes his last letter on what he saw. What would you point to if someone asked why you believe it's true?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 7,
+        "chapter": "2 Peter 2:1–22",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "In a chapter full of judgment, Peter keeps stopping to point at a rescue: Noah kept safe through the flood, Lot pulled out of Sodom. Verse 9 sums it up: the Lord knows how to rescue the godly from trials. Where do you need to believe that he knows how to get you out?",
+        "reflectionQ2": "The false teachers promise freedom, Peter says, while they themselves are slaves, because whatever overcomes a person, that is what they're enslaved to. What has been promising you freedom while it's actually got a hold on you?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 8,
+        "chapter": "2 Peter 3:1–18",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "People were mocking, asking where the promise of his coming was. Peter's answer is that the Lord isn't slow about his promise; he is patient, not wanting anyone to perish. Who are you glad God is still being patient with?",
+        "reflectionQ2": "Since everything will be dissolved, Peter asks, what sort of people ought you to be? He takes the end of the world and turns it into a question about today. What are you pouring yourself into that won't survive the fire?",
+        "prayerPrompt": null
+      }
+    ]
+  },
+  {
+    "title": "The Book of 1 John",
+    "adminOnly": true,
+    "subtitle": "Written so that you may know.",
+    "category": "general",
+    "totalDays": 5,
+    "description": "Five days through 1 John, one chapter a day. The passage and two questions. No notes, no commentary, just you and the text.",
+    "howToUse": "This letter has no greeting and no signature, but the church has always received it as written by John, the disciple Jesus loved, late in his life. It opens not with a name but with a claim: we heard him, we saw him with our own eyes, we touched him with our hands. That matters because a group had recently walked out of the church, and John says plainly they went out from us. They seem to have been teaching that Jesus did not truly come in the flesh, and they left people wondering whether they were really believers at all. So John writes, in his own words, so that you may know that you have eternal life. He doesn't build a straight argument; he circles the same few things, light, love, truth and obedience, and every time around he goes a little deeper. He calls his readers little children over and over, and it's affectionate, not condescending. Watch for the word know, which shows up again and again, and watch for the tests he gives: how you can tell whether someone really belongs to God. Most of all, watch for the line God is love, and notice everything he says love looks like.",
+    "imageUrl": null,
+    "days": [
+      {
+        "dayNumber": 1,
+        "chapter": "1 John 1:1–10",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "John opens by insisting he heard Jesus, saw him with his own eyes, and touched him with his hands. Before any teaching, he wants you to know Jesus had a real body. Why does it matter to you that God came close enough to touch?",
+        "reflectionQ2": "Verse 8 says if we claim to have no sin we deceive ourselves, and verse 9 says if we confess our sins, he is faithful and just to forgive us. What sin have you been explaining instead of confessing?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 2,
+        "chapter": "1 John 2:1–29",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 1 says if anyone does sin, we have an advocate with the Father, Jesus Christ the righteous. The word is the one used for someone who stands beside you and speaks on your behalf. When you've sinned, do you picture Jesus standing with you or across from you?",
+        "reflectionQ2": "John names three things the world runs on: the desires of the flesh, the desires of the eyes, and pride in what you have. Which of the three gets the most of you?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 3,
+        "chapter": "1 John 3:1–24",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 1 says, see what kind of love the Father has given us, that we should be called children of God, and then adds: and so we are. John won't let it stay a nice title. What would change this week if you actually believed you are his child?",
+        "reflectionQ2": "Verse 20 says that whenever our heart condemns us, God is greater than our heart, and he knows everything. What has your heart been condemning you for that you haven't brought to him?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 4,
+        "chapter": "1 John 4:1–21",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Verse 10 defines love, and it starts with what love is not: not that we loved God, but that he loved us and sent his Son. In John's definition, God moves first. Where are you still trying to love God enough to be loved back?",
+        "reflectionQ2": "John says if anyone says I love God and hates his brother, he is a liar, because whoever does not love the brother he has seen cannot love God whom he has not seen. Who in your life is John talking about?",
+        "prayerPrompt": null
+      },
+      {
+        "dayNumber": 5,
+        "chapter": "1 John 5:1–21",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "John says he wrote all of this so that you may know you have eternal life. Not hope, not guess: know. Do you know it, or are you still hoping?",
+        "reflectionQ2": "The letter ends abruptly, on one line: little children, keep yourselves from idols. After five chapters on love and truth, that's his last word. What is pulling hardest at you right now to take God's place?",
+        "prayerPrompt": null
+      }
+    ]
+  },
+  {
+    "title": "The Book of 2 John",
+    "adminOnly": true,
+    "subtitle": "Truth and love, side by side.",
+    "category": "general",
+    "totalDays": 1,
+    "description": "One day in 2 John. The passage and two questions. No notes, no commentary, just you and the text.",
+    "howToUse": "Second John is one of the shortest books in the Bible, thirteen verses that fit on a single sheet. The writer calls himself simply the elder, and the church has long held that this is John, the same voice as 1 John. He writes to the elect lady and her children, which may mean a woman he knew and her family, or may be his warm way of addressing a whole church and its members; readers have taken it both ways. His worry is the same one behind 1 John: teachers travelling from church to church who deny that Jesus Christ came in the flesh. In a world where believers housed travelling teachers, he tells them not to welcome these into their homes. But he opens by asking them to love one another, and he won't let them separate the two. Watch how often truth and love show up together, and how he ends: he has much more to say, and would rather say it face to face.",
+    "imageUrl": null,
+    "days": [
+      {
+        "dayNumber": 1,
+        "chapter": "2 John 1:1–13",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "In thirteen verses the elder keeps putting truth and love side by side, and he won't let you have one without the other. Which do you lean on when the two feel like they're pulling apart?",
+        "reflectionQ2": "He closes by saying he has much more to write but won't put it on paper; he'd rather come and talk face to face, so that their joy may be complete. Who do you need to stop messaging and actually sit down with?",
+        "prayerPrompt": null
+      }
+    ]
+  },
+  {
+    "title": "The Book of 3 John",
+    "adminOnly": true,
+    "subtitle": "A letter to one faithful friend.",
+    "category": "general",
+    "totalDays": 1,
+    "description": "One day in 3 John. The passage and two questions. No notes, no commentary, just you and the text.",
+    "howToUse": "Third John is a personal note, about as long as 2 John, from the elder to a friend named Gaius. It's addressed to one man, and it's about the everyday life of a church: who to welcome, who to trust, and who is causing trouble. Travelling teachers were going from church to church preaching Jesus and taking nothing from unbelievers, so they depended on Christians to house and send them on. Gaius has been doing exactly that, and the elder thanks him for it. A leader named Diotrephes has been doing the opposite: refusing the travellers, spreading malicious talk, and throwing out anyone who helps them. A third man, Demetrius, gets a single line saying everyone speaks well of him. It's one day, and it reads like a window into a real church with real people. Watch what the elder says gives him more joy than anything else.",
+    "imageUrl": null,
+    "days": [
+      {
+        "dayNumber": 1,
+        "chapter": "3 John 1:1–15",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "The elder describes what's wrong with Diotrephes in a single phrase: he loves to be first. Everything else he does, refusing people and pushing them out, follows from that. Where in your life do you most need to be first?",
+        "reflectionQ2": "The elder tells Gaius that by welcoming and sending on people who go out for the sake of the name, we become fellow workers for the truth. Gaius never left home and still gets counted as part of the mission. Whose work for God could you be part of by supporting it?",
+        "prayerPrompt": null
+      }
+    ]
+  },
+  {
+    "title": "The Book of Jude",
+    "adminOnly": true,
+    "subtitle": "Short, urgent, and ending in praise.",
+    "category": "general",
+    "totalDays": 1,
+    "description": "One day in Jude. The passage and two questions. No notes, no commentary, just you and the text.",
+    "howToUse": "Jude introduces himself as a servant of Jesus Christ and the brother of James, which makes him one of the brothers of Jesus too, though he never says so. He tells his readers he was eager to write to them about the salvation they share, and found he had to write something else instead: an urgent appeal to contend for the faith that was once for all handed down to the saints. Certain people had slipped into the church unnoticed, and they were turning the grace of God into an excuse for sin. Jude reaches for examples his readers would know: Israel in the wilderness, angels who abandoned their place, Sodom and Gomorrah, Cain, Balaam and Korah. He even mentions a dispute between the archangel Michael and the devil over the body of Moses, and quotes Enoch, which shows how familiar his readers were with stories beyond what we usually read. It's one chapter, twenty-five verses, and most of it is warning. Then it ends with one of the most loved blessings in the Bible. Read the last two verses slowly.",
+    "imageUrl": null,
+    "days": [
+      {
+        "dayNumber": 1,
+        "chapter": "Jude 1:1–25",
+        "theme": null,
+        "passageContext": null,
+        "studyNotes": [],
+        "reflection": null,
+        "reflectionQ1": "Jude says some people slipped into the church unnoticed and turned God's grace into a license to do whatever they wanted. They didn't deny grace; they used it as cover. Where have you used God's forgiveness as a reason not to change?",
+        "reflectionQ2": "After a whole letter of warnings, Jude's last word is about what God is able to do: keep you from stumbling and present you blameless before his glory with great joy. What are you most afraid will make you fall away?",
+        "prayerPrompt": null
+      }
+    ]
+  },
+  {
     "title": "The Book of Revelation",
     "subtitle": "A letter to seven real churches, from an island.",
     "category": "general",
